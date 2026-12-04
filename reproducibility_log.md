@@ -97,3 +97,12 @@ This log follows my attempt to reproduce Figure 3E/F of AlterNet for the 166 MAG
 - On my explicit instruction, ChatGPT uploaded all five files from `AlterNetCode/data/` to [Google Drive](https://drive.google.com/drive/folders/1p0U4Lhh7bhk_Rjd-Cs-RZUGlXKb0laK3): the original TF list, APPRIS table, BioMart mapping, DIGGER table and minimal NF TPM matrix. Together they occupy **128,510,671 bytes** (about 129 MB). 
 - At my request, ChatGPT removed these files from Git tracking and added the data directory to `.gitignore`. The local copies remain at their original paths; earlier Git commits still contain the previously tracked copies. [`download_dcm_inputs.sh`](download_dcm_inputs.sh) now downloads all five files alongside the three prepared DCM inputs, verifies their SHA-256 checksums and skips files that already match. [`setup_dcm.sh`](setup_dcm.sh) downloads all eight inputs before installing AlterNet. [Data and checksums](data.md#download-checksums)
 - Once again, I find it very funny that we are told in the seminar not to upload large files to GitHub, while the authors of the actual paper of course do exactly that. I am now following that rule by keeping the data in Google Drive and excluding the downloaded copies from Git. 
+
+## 4 December 2026 · Recording the completed DCM run
+
+- After the workstation reset, I reran AlterNet on `bs201.ur.de` for all **166 DCM samples**, with ten repetitions each for the canonical and AS-aware networks. The full run finished successfully and took **about 8 hours**. AlterNet recorded 2 h 38 min for the canonical network, 5 h 15 min for the AS-aware network and 5 min 33 s for postprocessing. [Network timings](AlterNetCode/results/DCM/DCM_runtime.yaml) · [Postprocessing timing](AlterNetCode/results/DCM/DCM_runtime_postprocessing.yaml)
+- I copied all **11 output files** from the workstation into `AlterNetCode/results/DCM/` (3.34 GB in total). The two full network tables are `DCM_canonical.tsv` and `DCM_as_aware.tsv`. The same directory holds six filtered edge tables, the filtering counts and the two timing files.
+
+## 4 December 2026 · Adding a download script for the completed DCM results
+
+- I asked ChatGPT to write a script so others can use the results without rerunning the analysis. Running `./download_dcm_results.sh` from the repository root downloads the files from my Google Drive and verifies their SHA-256 checksums. [Download script](download_dcm_results.sh)

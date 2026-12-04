@@ -6,14 +6,26 @@ Seminar project reproducing **Figure 3E/F of AlterNet** using RNA-seq data from 
 
 [`AlterNetCode/`](AlterNetCode/) contains a local copy of [the authors' code](https://github.com/bionetslab/alternet), based on commit [`ce1d35b`](https://github.com/bionetslab/alternet/commit/ce1d35b827f02917d0ceaf19eee037e5fb06d396).
 
-## Set up and run DCM
-
 Clone the repository and enter the project directory:
 
 ```bash
 git clone https://github.com/ChristophGreger/ReproducibleGenomicDataScience.git
 cd ReproducibleGenomicDataScience
 ```
+
+## Download the completed DCM results
+
+The full run on `bs201.ur.de` took **about 8 hours**. To use its results directly, run the download script from the repository root. It uses Bash, `curl`, `tar` and either `sha256sum` or `shasum`.
+
+```bash
+./download_dcm_results.sh
+```
+
+The script downloads the **985 MB** archive from Google Drive without signing in and creates `AlterNetCode/results/DCM/`. Its **11 files** occupy **3.34 GB** once extracted. The two full network tables are `DCM_canonical.tsv` and `DCM_as_aware.tsv`. Allow about **4.4 GB** of free space for a fresh download. [Download script](download_dcm_results.sh) · [Google Drive archive](https://drive.google.com/file/d/1aNYo5o4Svvh69dkYYavVZQcCehiaBlxr/view?usp=drivesdk)
+
+If all eleven local files already match their SHA-256 checksums, the script skips the download. If a file is missing or differs, it downloads the full archive, verifies the archive and each extracted file, then restores all eleven files to the results directory.
+
+## Set up and run DCM
 
 Install the [external DCM tools](environment.md#dcm-setup-and-execution), including [Pixi](https://pixi.prefix.dev/latest/installation/). The supported platform is Linux x86_64.
 
@@ -45,12 +57,6 @@ tmux attach -t alternet
 ```
 
 Detach with **Ctrl+B**, release both keys, then press **D**. Results are saved in `AlterNetCode/results/DCM/`.
-
-## Current status · 12 November 2026
-
-Preprocessing is complete and the Linux setup works. The full DCM run has started on `bs201.ur.de` (Debian 12 Bookworm, Intel Xeon w3-2435); its first canonical repetition completed in 15 minutes 50 seconds. About 5-10 hours of computation left.
-  
-Update November 13: The reset of the workstations deleted the finished run. Started new Run. Results probably on November 14
 
 Details: [Data sources](data.md) · [Software environment](environment.md) · [Reproducibility log](reproducibility_log.md) · [Preprocessing steps](Steps/) 
 
