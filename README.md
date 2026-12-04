@@ -58,6 +58,24 @@ tmux attach -t alternet
 
 Detach with **Ctrl+B**, release both keys, then press **D**. Results are saved in `AlterNetCode/results/DCM/`.
 
+## Prepare the DCM inputs for Figure 3
+
+The script uses `DCM_as_aware.tsv` and `DCM_unique_isoforms.tsv` from your own DCM run or from the [completed results download](#download-the-completed-dcm-results). Run `./setup_dcm.sh` if you still need the filtered TPM matrix, the annotation files or the AlterNet Python environment.
+
+From the repository root, run
+
+```bash
+AlterNetCode/.pixi/envs/default/bin/python figure_reproduction/prepare_dcm_plot_inputs.py
+```
+
+The script writes three files to `AlterNetCode/results/DCM/`.
+
+- `transcript_mapper.tsv`
+- `DCM_isoform_categories.tsv`
+- `DCM_as_aware_annotated.tsv`
+
+The first two files are tab-separated. The annotated network is comma-separated, following the authors' notebook. [Preparation script](figure_reproduction/prepare_dcm_plot_inputs.py)
+
 Details: [Data sources](data.md) · [Software environment](environment.md) · [Reproducibility log](reproducibility_log.md) · [Preprocessing steps](Steps/) 
 
 ## AI Declaration

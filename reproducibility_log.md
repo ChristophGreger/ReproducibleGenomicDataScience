@@ -106,3 +106,38 @@ This log follows my attempt to reproduce Figure 3E/F of AlterNet for the 166 MAG
 ## 4 December 2026 · Adding a download script for the completed DCM results
 
 - I asked ChatGPT to write a script so others can use the results without rerunning the analysis. Running `./download_dcm_results.sh` from the repository root downloads the files from my Google Drive and verifies their SHA-256 checksums. [Download script](download_dcm_results.sh)
+
+## 4 December 2026 · Identifying the script for Figure 3E/F
+
+- I identified `R/descriptive_plots.R` as the authors' script for Figure 3E/F and copied it into `figure_reproduction/`. [Local copy](figure_reproduction/descriptive_plots.R) · [Original script at commit `8765f20`](https://github.com/bionetslab/alternet-manuscript/blob/8765f208d737944986ff76fd911afb8a72df3fad/R/descriptive_plots.R)
+- Figure 3E/F uses the DCM cohort, and we ran AlterNet only on DCM samples for our reproduction. I therefore set `conditions` to `c('DCM')` in the local script.
+
+Our completed AlterNet run produced three of the six DCM inputs. They are in `AlterNetCode/results/DCM/`.
+
+- `DCM_unique_isoforms.tsv`
+- `DCM_likely_isoform_specific.tsv`
+- `DCM_as_aware.tsv`
+
+We still need to generate three files to run the full plotting script.
+
+- `DCM_as_aware_annotated.tsv`
+- `transcript_mapper.tsv`
+- `DCM_isoform_categories.tsv`
+
+We may only need some of these files for Figure 3E/F. We'll generate all three anyway, since running the full script could give us a few extra plots for free.
+
+## 4 December 2026 · Preparing the three missing DCM plot inputs
+
+- I found the Python cells that generate all three files in the authors' AlterNet tutorial notebook. We'll now use those cells with our own DCM data and file paths. [Tutorial notebook](AlterNetCode/src/alternet/tutorials/alternet_tutorial.ipynb)
+
+## 5 December 2026 · Generating the three DCM plot inputs
+
+- The original notebook is unusable as a complete workflow in its published form.
+- ChatGPT created `figure_reproduction/prepare_dcm_plot_inputs.py`. The script follows the DCM workflow in cells 7–9 of the authors' notebook directly, with the file paths adjusted to our project. [Preparation script](figure_reproduction/prepare_dcm_plot_inputs.py) · [Notebook](AlterNetCode/src/alternet/tutorials/alternet_tutorial.ipynb)
+- With the DCM results and inputs in place, I can generate all three files in `AlterNetCode/results/DCM/` by running this command from the repository root.
+
+  ```bash
+  AlterNetCode/.pixi/envs/default/bin/python figure_reproduction/prepare_dcm_plot_inputs.py
+  ```
+
+- We ran the script on our DCM data. The three output files are in `AlterNetCode/results/DCM/`. [README instructions](README.md#prepare-the-dcm-inputs-for-figure-3)
