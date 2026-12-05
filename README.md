@@ -65,7 +65,7 @@ The script uses `DCM_as_aware.tsv` and `DCM_unique_isoforms.tsv` from your own D
 From the repository root, run
 
 ```bash
-AlterNetCode/.pixi/envs/default/bin/python figure_reproduction/prepare_dcm_plot_inputs.py
+(cd AlterNetCode && pixi run python ../figure_reproduction/prepare_dcm_plot_inputs.py)
 ```
 
 The script writes three files to `AlterNetCode/results/DCM/`.

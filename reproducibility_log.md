@@ -137,7 +137,7 @@ We may only need some of these files for Figure 3E/F. We'll generate all three a
 - With the DCM results and inputs in place, I can generate all three files in `AlterNetCode/results/DCM/` by running this command from the repository root.
 
   ```bash
-  AlterNetCode/.pixi/envs/default/bin/python figure_reproduction/prepare_dcm_plot_inputs.py
+  (cd AlterNetCode && pixi run python ../figure_reproduction/prepare_dcm_plot_inputs.py)
   ```
 
 - We ran the script on our DCM data. The three output files are in `AlterNetCode/results/DCM/`. [README instructions](README.md#prepare-the-dcm-inputs-for-figure-3)
