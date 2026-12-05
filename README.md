@@ -76,6 +76,18 @@ The script writes three files to `AlterNetCode/results/DCM/`.
 
 The first two files are tab-separated. The annotated network is comma-separated, following the authors' notebook. [Preparation script](figure_reproduction/prepare_dcm_plot_inputs.py)
 
+## Plot Figure 3 for DCM
+
+After preparing the three files above, run this command from the repository root on Ubuntu (x86_64).
+
+```bash
+(cd figure_reproduction && pixi run plot)
+```
+
+On the first run, Pixi installs R 4.4.3 and the plotting packages from the lockfile into your user cache. You only need Pixi and can run the whole step without administrator privileges. [Pixi installation](https://pixi.prefix.dev/latest/installation/)
+
+The script reads the six DCM tables from `AlterNetCode/results/DCM/` and saves panels A–F in `figure_reproduction/DCMdescriptive_isoform.pdf`. Its `print()` call also creates `Rplots.pdf` in the same folder. The histograms and empirical p-values in E/F can vary between runs because the script samples without setting a seed. [Plot script](figure_reproduction/descriptive_plots.R) · [R environment](figure_reproduction/pixi.toml)
+
 Details: [Data sources](data.md) · [Software environment](environment.md) · [Reproducibility log](reproducibility_log.md) · [Preprocessing steps](Steps/) 
 
 ## AI Declaration

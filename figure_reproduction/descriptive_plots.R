@@ -25,15 +25,15 @@ base_theme<-theme_bw()+theme(
 conditions <- c('DCM')
 for (condi in conditions){
     
-  transcript_mapper<-fread('~/Documents/alternet/data/transcript_mapper.tsv')
+  transcript_mapper<-fread('../AlterNetCode/results/DCM/transcript_mapper.tsv')
   
   #Read file and make colnames
-  dcm.unique<-fread(file.path('~/Documents/alternet/results/grns/results_new/', paste0(condi, '_unique_isoforms.tsv')))
+  dcm.unique<-fread(file.path('../AlterNetCode/results/DCM/', paste0(condi, '_unique_isoforms.tsv')))
   colnames(dcm.unique) <- sapply(colnames(dcm.unique), function(x) str_replace_all(x, ' ', '_'))
   
   names(dcm.unique)[names(dcm.unique) == 'median_importance'] <- 'median_importance_te'
   
-  dcm.likely.u<-fread(file.path('~/Documents/alternet/results/grns/results_new/', paste0(condi, '_likely_isoform_specific.tsv')))
+  dcm.likely.u<-fread(file.path('../AlterNetCode/results/DCM/', paste0(condi, '_likely_isoform_specific.tsv')))
   colnames(dcm.likely.u) <- sapply(colnames(dcm.likely.u), function(x) str_replace_all(x, ' ', '_'))
   
   cols <-c('source_transcript', 'source_gene', 'target_gene', "Exon_stable_ID","Pfam_ID", 'median_importance_te', 
@@ -49,7 +49,7 @@ for (condi in conditions){
   
   #Compute cutoff
   cutoff<-min(dcm.unique$median_importance_te)
-  dcm.asaware<- fread(paste0('~/Documents/alternet/results/grns/results_new/',condi,'_as_aware.tsv'))
+  dcm.asaware<- fread(paste0('../AlterNetCode/results/DCM/',condi,'_as_aware.tsv'))
   colnames(dcm.asaware) <- sapply(colnames(dcm.asaware), function(x) str_replace_all(x, ' ', '_'))
   
   dcm.asaware<- dcm.asaware[median_importance>=cutoff]
@@ -131,7 +131,7 @@ for (condi in conditions){
   
   
   
-  isoform_categories<-fread(paste0('~/Documents/alternet/results/grns/results_new/',condi,'_isoform_categories.tsv'))
+  isoform_categories<-fread(paste0('../AlterNetCode/results/DCM/',condi,'_isoform_categories.tsv'))
   appris_annot_cat<-merge(appris_annot, isoform_categories, by.x = 'source_transcript', by.y = 'Transcript stable ID')
   appris_annot_cat$percentage<-appris_annot_cat$percentage/100
 
@@ -144,7 +144,7 @@ for (condi in conditions){
   
   
   
-  as.aware.annotated<-fread(paste0('~/Documents/alternet/results/grns/results_new/',condi,'_as_aware_annotated.tsv'))
+  as.aware.annotated<-fread(paste0('../AlterNetCode/results/DCM/',condi,'_as_aware_annotated.tsv'))
   colnames(as.aware.annotated) <- sapply(colnames(as.aware.annotated), function(x) str_replace_all(x, ' ', '_'))
   #as.aware.annotated <- as.aware.annotated[!duplicated(as.aware.annotated$source)]
   
@@ -298,5 +298,5 @@ for (condi in conditions){
     plot_annotation(tag_levels = 'A')
   
   print(combined_plot)
-  ggsave(combined_plot, file=paste0('Documents/alternet/manuscript/',condi,'descriptive_isoform.pdf'), width = 20 , height = 12, units='cm')
+  ggsave(combined_plot, file=paste0(condi,'descriptive_isoform.pdf'), width = 20 , height = 12, units='cm')
 }

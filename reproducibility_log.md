@@ -141,3 +141,10 @@ We may only need some of these files for Figure 3E/F. We'll generate all three a
   ```
 
 - We ran the script on our DCM data. The three output files are in `AlterNetCode/results/DCM/`. [README instructions](README.md#prepare-the-dcm-inputs-for-figure-3)
+
+## 5 December 2026 · Running the Figure 3 plots with Pixi
+
+- We set up a separate R environment in `figure_reproduction/`. Its lockfile pins R 4.4.3 and the plotting packages for Ubuntu x86_64. Pixi installs the environment in the user cache so that R can start even when the repository path contains spaces. [Pixi manifest](figure_reproduction/pixi.toml) · [Lockfile](figure_reproduction/pixi.lock)
+- We changed the six input paths in `descriptive_plots.R` to read from `AlterNetCode/results/DCM/` and set the output path to `figure_reproduction/DCMdescriptive_isoform.pdf`. These were the only edits to the R script in this step. [Plot script](figure_reproduction/descriptive_plots.R)
+- From the repository root, `(cd figure_reproduction && pixi run plot)` generates one PDF page with panels A–F. The empirical p-values in E/F can vary because the authors' script samples without setting a seed. [README instructions](README.md#plot-figure-3-for-dcm)
+- We ran the plot with all six DCM files on Ubuntu 24.04.5 LTS (x86_64) using Pixi 0.86.0. The run produced `figure_reproduction/DCMdescriptive_isoform.pdf` with all six panels.

@@ -1,0 +1,2 @@
+# The conda-forge R launcher requires an installation path without spaces.
+detached-environments = true
