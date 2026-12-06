@@ -148,3 +148,17 @@ We may only need some of these files for Figure 3E/F. We'll generate all three a
 - We changed the six input paths in `descriptive_plots.R` to read from `AlterNetCode/results/DCM/` and set the output path to `figure_reproduction/DCMdescriptive_isoform.pdf`. These were the only edits to the R script in this step. [Plot script](figure_reproduction/descriptive_plots.R)
 - From the repository root, `(cd figure_reproduction && pixi run plot)` generates one PDF page with panels A–F. The empirical p-values in E/F can vary because the authors' script samples without setting a seed. [README instructions](README.md#plot-figure-3-for-dcm)
 - We ran the plot with all six DCM files on Ubuntu 24.04.5 LTS (x86_64) using Pixi 0.86.0. The run produced `figure_reproduction/DCMdescriptive_isoform.pdf` with all six panels.
+
+## 6 December 2026 · Comparing the DCM results with Figure 3
+
+- The paper's red lines correspond to 55 non-principal TF isoforms with a unique Pfam domain (E) and 422 with a missing domain (F). We counted 22 and 71. The paper reports *p* = 0.001 for both panels. Our saved figure shows 0.986 and 0.787. For panels A–D, all four selected comparisons agreed in direction. The largest difference was in B, where 58% of our isoform-specific edges had a source with a unique exon, compared with 91% in the paper. [Published Figure 3](Paper.pdf#page=5) · [Our figure](figure_reproduction/DCMdescriptive_isoform.pdf) · [Results table](README.md#reproduction-results)
+- We ran the full plotting script five times on the same saved network, setting the R seed to 1 through 5 in separate R sessions. Each run drew 1,000 subnetworks. The *p*-values ranged from 0.980 to 0.988 for E and from 0.764 to 0.776 for F. Our DCM network showed no evidence for the reported enrichment. Its entire sampling pool contained only 151 distinct non-principal isoforms with a missing domain, while a typical published draw contained about 280.
+- Each draw sampled 2,116 edges with non-principal sources from the filtered AS-aware network and counted each sampled source transcript once. We kept the authors' R formula, `(b+1)/1000`, where `b` counts draws at least as large as the observation. Using the paper's denominator of 1,001 gives the same conclusion. [Plot script](figure_reproduction/descriptive_plots.R)
+
+With Pixi installed and the six DCM input files prepared, run the following command from the repository root.
+
+```bash
+./figure_reproduction/repeat_dcm_plots.sh
+```
+
+The script prints the temporary output directory and the E/F p-values for each seed. The five sets of PDFs are in subdirectories `1/` through `5/` of that directory. [Repeat script](figure_reproduction/repeat_dcm_plots.sh)

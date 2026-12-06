@@ -90,6 +90,37 @@ The script reads the six DCM tables from `AlterNetCode/results/DCM/` and saves p
 
 Details: [Data sources](data.md) · [Software environment](environment.md) · [Reproducibility log](reproducibility_log.md) · [Preprocessing steps](Steps/) 
 
+## Reproduction Results
+
+We quantified 166 MAGNet DCM samples with kallisto. After `./setup_dcm.sh`, we ran `./run_dcm_tmux.sh` (ten repetitions per network, no fixed inference seed). We then ran `pixi run python ../figure_reproduction/prepare_dcm_plot_inputs.py` from `AlterNetCode/` and `pixi run plot` from `figure_reproduction/`.
+
+![Reproduced DCM Figure 3 with all six panels A–F.](figure_reproduction/DCMdescriptive_isoform.png)
+
+Panels A–D count source isoforms once per edge. Percentages for the selected bars are rounded to the nearest whole percent.
+
+| Panel and source isoform characteristic | Published AS-aware | Published isoform-specific | Our AS-aware | Our isoform-specific |
+| --- | ---: | ---: | ---: | ---: |
+| A · Has a unique Pfam domain | 24% | 8% | 18% | 12% |
+| B · Has a unique exon | 94% | 91% | 68% | 58% |
+| C · APPRIS category MINOR | 25% | 43% | 34% | 43% |
+| D · TRIFID score rounded to 1.0 | 68% | 50% | 59% | 50% |
+
+The four contrasts agree in direction. Panel B differed most between studies (58% versus 91% in the isoform-specific network).
+
+| Figure 3 panel | Published count | Our count | Published *p* | Our figure *p* | *p* in five repeats (seeds 1–5, in order) |
+| --- | ---: | ---: | ---: | ---: | --- |
+| E · unique domain | 55 | 22 | 0.001 | 0.986 | 0.988, 0.981, 0.985, 0.980, 0.986 |
+| F · missing domain | 422 | 71 | 0.001 | 0.787 | 0.765, 0.773, 0.776, 0.764, 0.773 |
+
+E/F count distinct non-principal transcription factor (TF) isoforms with a unique or missing Pfam domain relative to the gene's principal isoforms. Published counts come from the red lines. Each seeded run used the same network and 1,000 random subnetworks. Neither panel supported the reported enrichment. In F, our sampling pool contained 151 eligible isoforms. A typical published draw contained about 280. [Published Figure 3](Paper.pdf#page=5) · [Reproduced PDF](figure_reproduction/DCMdescriptive_isoform.pdf)
+
+**Possible explanations**
+
+- **Expression filter.** Section 4.2 specifies expression in at least 50% of samples. We followed the manuscript notebook's 90% cutoff. In our data this reduced the eligible TF isoforms from 7,266 to 2,409. [Filtering comparison](Steps/Step3_CreatingTheMatrix/ReadMeFilteringandNormalization.md) · [Manuscript notebook](https://github.com/bionetslab/alternet-manuscript/blob/8765f208d737944986ff76fd911afb8a72df3fad/python/preprocess_magnet.ipynb)
+- **Expression scaling.** The released runner used unscaled TPMs. We followed the paper and standardized expression for both predictors and targets.
+- **Reference and annotations.** The authors' notebook starts from precomputed TPMs. The exact kallisto reference and annotation releases for their DCM run remain unknown. We used Ensembl 116 for quantification, BioMart and APPRIS. The authors' bundled DIGGER file supplied Pfam annotations for 1,203 of our 2,409 TF isoforms. [Data sources and release checks](data.md#ensembl-version-provenance)
+- **Sampling background.** The Figure 3 caption describes sampling from the filtered AS-aware network, while Section 4.3 specifies the unfiltered network. We used the filtered AS-aware network.
+
 ## AI Declaration
 
 Of course, almost none of the documentation or scripts here were written by hand; they were created with AI assistance. I always gave precise instructions for everything, though, except for the script documentation, which is clearly marked as ChatGPT stuff. But I do understand all of it myself (except for that one marked bit, which I don't use but am leaving in for the future). It was still very much work, and I've already gone way beyond the scope of this seminar.

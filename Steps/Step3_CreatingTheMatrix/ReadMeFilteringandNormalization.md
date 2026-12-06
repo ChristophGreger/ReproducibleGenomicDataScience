@@ -12,9 +12,7 @@ Next, we retain isoforms with **TPM > 0 in at least 90% of samples**. With our 1
 
 Section 4.2 of the paper specifies a 50% cutoff. I chose the **90% cutoff** used in the manuscript repository's preprocessing notebook because network inference is already expected to take a long time. On our data, the stricter cutoff reduces the number of target genes from 15,278 to 11,347 and the number of TF transcript predictors from 7,266 to 2,409. [Manuscript preprocessing notebook](https://github.com/bionetslab/alternet-manuscript/blob/main/python/preprocess_magnet.ipynb)
 
-Gene aggregation and normalization are left to [`run_alternet.py`](../../AlterNetCode/src/alternet/runners/run_alternet.py). Our preprocessing script only filters transcript rows and preserves their TPM values. The current runner computes Z-score matrices but still passes unscaled TPMs to inference; that existing behavior is unchanged here and needs checking when configuring the AlterNet run.
-
-This is likely an oversight in the authors' implementation. When I run AlterNet, it will be particularly interesting to see whether using the Z-score matrices instead of the unscaled TPMs changes the inference results.
+The filtering script preserves transcript TPMs. Our DCM runner sums them per gene, then standardizes each gene and each TF transcript across samples for network inference. It uses the original TPMs to calculate isoform expression percentages. The released runner passed unscaled TPMs to inference. [DCM pipeline](../../AlterNetCode/src/alternet/runners/run_alternet.py) · [Log entry on Z-scores](../../reproducibility_log.md#11-november-2026--using-standardized-values-for-network-inference)
 
 
 ## Written by ChatGPT

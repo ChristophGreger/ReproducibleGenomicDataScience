@@ -34,7 +34,7 @@ We use the raw SRA reads from **166 DCM runs** in BioProject **PRJNA595151** (GE
    - `Gene type`
 
 4. Click **Results** at the top. The results table is a 10-row preview. Under **Export all results to**, choose **File** and **TSV**, then click **Go** to download the full table.
-5. Create `files/special_files/` if needed and save the TSV there as `biomart_ensembl116.txt`. If your browser saves it as `mart_export.txt`, rename it to `biomart_ensembl116.txt`. The export used here contains **670,670 transcript rows** plus the header.
+5. Save the TSV as `files/special_files/mart_export.txt`. From the repository root, run `python3 Steps/Step3_CreatingTheMatrix/convert_biomart.py` to create `files/special_files/biomart_ensembl116.txt`. The export used here contains **670,670 transcript rows** plus the header. [Matrix instructions](Steps/Step3_CreatingTheMatrix/ReadMe.md#1-prepare-the-biomart-annotation)
 
 ## APPRIS annotations
 
