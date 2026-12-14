@@ -13,6 +13,35 @@ git clone https://github.com/ChristophGreger/ReproducibleGenomicDataScience.git
 cd ReproducibleGenomicDataScience
 ```
 
+## Run DCM with the 70% expression filter
+
+On Linux x86_64 with [Pixi, tmux and the usual command-line tools](environment.md#dcm-setup-and-execution) installed, run this single command from the repository root after cloning.
+
+```bash
+./run_dcm_70.sh
+```
+
+The [script](run_dcm_70.sh) starts a detached `alternet70` tmux session. It downloads and verifies five inputs, installs both Pixi environments, runs AlterNet ten times per network, prepares the plot tables and generates Figure 3 A–F. You can disconnect from SSH while it runs. No separate setup or raw read download is needed.
+
+The only change to the analysis is the fraction of samples with **TPM > 0** required for each APPRIS `protein_coding` transcript. Both runs use all 166 samples.
+
+| Filter | Minimum positive samples | Transcripts | Genes | TF isoforms |
+| --- | ---: | ---: | ---: | ---: |
+| Original 90% | 150 | 24,397 | 11,347 | 2,409 |
+| New 70% | 117 | 46,974 | 14,036 | 4,786 |
+
+Use `tmux attach -t alternet70` to watch the run. Detach with **Ctrl+B**, then **D**. The session closes when the script finishes. Check the log at any time with
+
+```bash
+tail -f AlterNetCode/results/DCM_70/run.log
+```
+
+The last line reports the exit code. **0** means success. The networks, plot tables and **`DCMdescriptive_isoform.pdf`** are in `AlterNetCode/results/DCM_70/`. A new full run replaces the files there and appends to the log. To repeat just plot preparation and plotting after inference has finished, use `./run_dcm_70.sh --plots-only`. To run all stages in the foreground without tmux, use `./run_dcm_70.sh --foreground`.
+
+For the optional five repeats of panels E/F with R seeds 1–5, run `./figure_reproduction/repeat_dcm_plots.sh --dcm70` after the main run. This reuses the 70% network, prints the empirical p-values and saves each set of plots in a separate temporary directory.
+
+The original commands below still use the **90%** matrix, results and figure paths. The 70% run has nearly twice as many TF predictors and may need more time, disk space and RAM. [Matrix download and checksums](data.md#download-checksums) · [Rebuild the 70% matrix](Steps/Step3_CreatingTheMatrix/ReadMeFilteringandNormalization.md#70-expression-filter)
+
 ## Download the completed DCM results
 
 The full run on `bs201.ur.de` took **about 8 hours**. To use its results directly, run the download script from the repository root. It uses Bash, `curl`, `tar` and either `sha256sum` or `shasum`.

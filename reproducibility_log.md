@@ -162,3 +162,11 @@ With Pixi installed and the six DCM input files prepared, run the following comm
 ```
 
 The script prints the temporary output directory and the E/F p-values for each seed. The five sets of PDFs are in subdirectories `1/` through `5/` of that directory. [Repeat script](figure_reproduction/repeat_dcm_plots.sh)
+
+## 14 December 2026 · Preparing a second DCM run at 70% expression prevalence
+
+- As usual, I gave ChatGPT precise instructions on what to do. ChatGPT carried out all the work described in this entry, including writing the scripts and documentation.
+- To check how much the 90% cutoff affects Figure 3, we prepared a second analysis of the same 166 samples. We used the [Step 3 filter](Steps/Step3_CreatingTheMatrix/ReadMeFilteringandNormalization.md#70-expression-filter) on the original 670,670-row matrix with `--min-positive-fraction 0.7` and a separate output directory, `files/matrix/filtered_70/`. We kept the APPRIS 116 `protein_coding` criterion, annotations, TPM values, standardization and ten repetitions per network unchanged.
+- **TPM > 0 in at least 117 samples** retained **46,974 transcripts from 14,036 genes**. The number of TF isoforms rose from 2,409 to 4,786. An independent count found 649 coding transcripts with exactly 117 positive values and 651 with 116. Selecting the rows with at least 150 positives reproduced the original 90% matrix byte for byte.
+- We uploaded the [70% matrix](https://drive.google.com/file/d/1FKsaAr1gJuZsPtZKj99Uqe_HzIkWoCSH/view?usp=drivesdk) to Google Drive and verified all five downloads in an empty directory without signing in. The new TSV is 67,023,523 bytes. [Data and SHA-256 checksums](data.md#download-checksums)
+- From the repository root, `./run_dcm_70.sh` starts setup, inference, plot preparation and Figure 3 in tmux session `alternet70`. It keeps the network tables, both PDFs and `run.log` in `AlterNetCode/results/DCM_70/`. The original commands still select 90%. [Run instructions](README.md#run-dcm-with-the-70-expression-filter) · [Launch script](run_dcm_70.sh)

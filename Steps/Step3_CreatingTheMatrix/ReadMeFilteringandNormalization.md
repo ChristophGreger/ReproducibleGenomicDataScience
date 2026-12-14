@@ -82,3 +82,16 @@ The APPRIS-based filtering was executed on **9 November 2026**.
 The resulting matrix contains **24,397 transcripts from 11,347 genes across 166 samples**. The APPRIS membership filter removes 239,785 transcripts absent from the downloaded annotation and 152,969 records with other transcript types. The prevalence filter then removes 253,519 further transcripts. Exactly 742 retained transcripts have positive TPM in exactly 150 samples.
 
 An independent check selected the rows with at least 150 positive TPM values from the previously verified 50% output. The SHA-256 checksum of those rows and the original header matched the new TSV exactly, verifying retained IDs, TPM field values, and row and column order.
+
+## 70% expression filter
+
+The [one-command DCM run](../../README.md#run-dcm-with-the-70-expression-filter) downloads the prepared 70% matrix. To rebuild it from the unfiltered matrix and APPRIS 116, run the following from the repository root before downloading. The destination directory must be new.
+
+```bash
+python3 Steps/Step3_CreatingTheMatrix/filter_transcripts.py \
+    --min-positive-fraction 0.7 --output-dir files/matrix/filtered_70
+```
+
+The 90% matrix already excludes transcripts with 117–149 positive samples. Starting from the unfiltered matrix restores those **22,577** transcripts. The APPRIS requirement stays the same. A positive sample has **TPM > 0**, so even a value below 1 counts. The minimum is the ceiling of 0.7 × 166, or **117** samples.
+
+On 14 December 2026, the filter retained **46,974 transcripts from 14,036 genes**, including **4,786 TF isoforms**. Exactly 649 transcripts passed with 117 positive samples. The script writes `transcript_tpm_filtered.tsv` and `filtering_summary.json` in the new directory. Only the TSV is needed for inference and included in the download. [SHA-256 checksums](../../data.md#download-checksums)

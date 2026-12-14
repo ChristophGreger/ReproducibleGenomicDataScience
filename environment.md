@@ -17,6 +17,7 @@ The DCM analysis runs on the university workstation `bs201.ur.de` with **Debian 
 | GNU Awk | 5.2.1 | Extracts the checksum from command output. |
 | Python | See Pixi lockfile | Executes AlterNet; installed by Pixi. |
 
+The [70% workflow](README.md#run-dcm-with-the-70-expression-filter) uses the same Linux x86_64 tools. It runs `pixi install` in both `AlterNetCode/` and `figure_reproduction/` before inference. The second environment provides R 4.4.3 and the plotting packages. The wrapper uses `tee` to append terminal output to `AlterNetCode/results/DCM_70/run.log`. Use `./run_dcm_70.sh --foreground` if tmux is unavailable and keep the terminal connected.
 
 ## Rebuilding the inputs
 

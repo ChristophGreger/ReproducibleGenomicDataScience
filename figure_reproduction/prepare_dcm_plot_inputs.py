@@ -8,11 +8,11 @@ from alternet.annotation import map_tf_ids
 import alternet.annotation as annotation
 import alternet.postprocessing as postprocessing
 from alternet.data_preprocessing import standardize_dataframe
+from alternet.dcm_paths import parse_dcm_paths
 
 
 # Cell 7: use the same local inputs as AlterNetCode/run_dcm.py.
 project_dir = op.dirname(op.dirname(op.abspath(__file__)))
-results_path = op.join(project_dir, "AlterNetCode", "results", "DCM")
 data_path = op.join(project_dir, "AlterNetCode", "data")
 special_files = op.join(project_dir, "files", "special_files")
 appris_path = op.join(special_files, "appris_data.appris.txt")
@@ -22,6 +22,7 @@ tf_list_path = op.join(data_path, "allTFs_hg38.txt")
 
 
 def main():
+    magnet_path, results_path = parse_dcm_paths(project_dir)
     os.makedirs(results_path, exist_ok=True)
 
     appris_df = pd.read_csv(appris_path, sep='\t')
@@ -40,7 +41,6 @@ def main():
     for condi in ['DCM']:
 
 
-        magnet_path = op.join(project_dir, "files", "matrix", "filtered", "transcript_tpm_filtered.tsv")
         transcript_data_cp = pd.read_csv(magnet_path, sep='\t')
         gene_data_cp = transcript_data_cp.groupby('gene_id').sum()
         gene_data_cp = gene_data_cp.drop(columns={'transcript_id'})

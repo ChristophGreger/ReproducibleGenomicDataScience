@@ -4,8 +4,20 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 plot_dir="$PWD"
+if [[ $# == 0 ]]; then
+    results=DCM
+elif [[ $# == 1 && $1 == --dcm70 ]]; then
+    results=DCM_70
+else
+    printf 'Usage: %s [--dcm70]\n' "$0" >&2
+    exit 2
+fi
+
+# Give each seed the same relative input path while keeping its PDFs separate.
 work_dir=$(mktemp -d)
-ln -s "$plot_dir/../AlterNetCode" "$work_dir/AlterNetCode"
+mkdir -p "$work_dir/AlterNetCode/results"
+ln -s "$plot_dir/../AlterNetCode/results/$results" "$work_dir/AlterNetCode/results/DCM"
+printf 'Reading tables from AlterNetCode/results/%s/\n' "$results"
 printf 'Plot output directory: %s\n' "$work_dir"
 
 for seed in 1 2 3 4 5; do

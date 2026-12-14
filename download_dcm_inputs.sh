@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Download the prepared DCM inputs and all original AlterNet example data.
-# Usage from the repository root: bash download_dcm_inputs.sh
+# Default: original DCM setup. Use --dcm70 for the five 70% run inputs.
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -47,9 +46,18 @@ download() {
     download_tmp=""
 }
 
-download "1MCmsYYRK2_YOY00P4Ge3eTsVKy69Q_rj" \
-    "files/matrix/filtered/transcript_tpm_filtered.tsv" \
-    "7f765ba264becd0d799bd9aa2757e4b3419e56f334ca3520ebdc24e8de6a5aa2"
+if [[ $# == 0 ]]; then
+    download "1MCmsYYRK2_YOY00P4Ge3eTsVKy69Q_rj" \
+        "files/matrix/filtered/transcript_tpm_filtered.tsv" \
+        "7f765ba264becd0d799bd9aa2757e4b3419e56f334ca3520ebdc24e8de6a5aa2"
+elif [[ $# == 1 && $1 == --dcm70 ]]; then
+    download "1FKsaAr1gJuZsPtZKj99Uqe_HzIkWoCSH" \
+        "files/matrix/filtered_70/transcript_tpm_filtered.tsv" \
+        "1dfb1d1e25ce4fa2bb75a3145487b2ece1f05b622aa76f017cba8266f87476d5"
+else
+    printf 'Usage: %s [--dcm70]\n' "$0" >&2
+    exit 2
+fi
 
 download "13WdN43Z2VJUrbOtCkar6BiEa2Tw28d9e" \
     "files/special_files/biomart_ensembl116.txt" \
@@ -63,6 +71,15 @@ download "1o7zCBcOB8KiPJqYyJOWP5Dr_BnhtLxLL" \
     "AlterNetCode/data/allTFs_hg38.txt" \
     "31589edf4d87ac6d4cbc0175c362d8a8171204260a59670b3000df449715cf4a"
 
+download "1E0LOj6GcYxXQHPzF0gmiJHburdZoMm5J" \
+    "AlterNetCode/data/digger_data.csv" \
+    "6c58c2b015c800b8a82447635e3787b292388d691236c46de01d3a8e4312113b"
+
+if [[ $# == 1 ]]; then
+    printf 'All DCM 70%% inputs are ready.\n'
+    exit 0
+fi
+
 download "1-glHCdMPTEXSi2GtJuk7CqN6eqkX8_EY" \
     "AlterNetCode/data/appris_data.appris.txt" \
     "f0ee8ad511f9e018f6163de21356e785888a86f7a26bc288911071603f3f535d"
@@ -70,10 +87,6 @@ download "1-glHCdMPTEXSi2GtJuk7CqN6eqkX8_EY" \
 download "1gKiZjqj6VLafd6F8CyPzpMP-pDh7W_p_" \
     "AlterNetCode/data/biomart.txt" \
     "2dae9284e3fc60d09444983f20dd0d0bccc1226508a46ee2c238f92f3556b8ae"
-
-download "1E0LOj6GcYxXQHPzF0gmiJHburdZoMm5J" \
-    "AlterNetCode/data/digger_data.csv" \
-    "6c58c2b015c800b8a82447635e3787b292388d691236c46de01d3a8e4312113b"
 
 download "1Q9tVBWAiEYNsPM6NCIT3oPH65zWZVY6-" \
     "AlterNetCode/data/minimal_NF_magnet_prefiltered_tpm.tsv" \
