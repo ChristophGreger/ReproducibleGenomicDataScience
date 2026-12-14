@@ -53,6 +53,8 @@ trap finish EXIT
 
 {
     printf '\n[%s] DCM 70%% (%s): TPM > 0 in at least 117 of 166 samples.\n' "$(date -u)" "$1"
+    source ./dcm_env.sh
+    printf 'Pixi cache: %s\nTemporary files: %s\n' "$PIXI_CACHE_DIR" "$TMPDIR"
     if [[ $1 == --plots-only ]]; then
         for table in DCM_as_aware.tsv DCM_unique_isoforms.tsv DCM_likely_isoform_specific.tsv; do
             if [[ ! -s "$results/$table" ]]; then
@@ -74,6 +76,6 @@ trap finish EXIT
     printf '\nPreparing Figure 3 inputs...\n'
     (cd AlterNetCode && pixi run python -u ../figure_reproduction/prepare_dcm_plot_inputs.py --dcm70)
     printf '\nPlotting Figure 3...\n'
-    (cd figure_reproduction && pixi run Rscript --vanilla descriptive_plots.R --dcm70)
+    (cd figure_reproduction && dcm_plot "../$results" 'source("descriptive_plots.R")' --dcm70)
     printf 'Figure saved to %s/DCMdescriptive_isoform.pdf\n' "$results"
 } 2>&1 | tee -a "$log"

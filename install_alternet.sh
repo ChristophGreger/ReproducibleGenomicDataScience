@@ -9,5 +9,6 @@ if ! command -v pixi >/dev/null 2>&1; then
     exit 1
 fi
 
+source "$REPO_DIR/dcm_env.sh"
 cd "$REPO_DIR/AlterNetCode"
 pixi install

@@ -14,7 +14,8 @@ else
 fi
 
 # Give each seed the same relative input path while keeping its PDFs separate.
-work_dir=$(mktemp -d)
+source ../dcm_env.sh
+work_dir=$(mktemp -d "$TMPDIR/plot-repeats.XXXXXX")
 mkdir -p "$work_dir/AlterNetCode/results"
 ln -s "$plot_dir/../AlterNetCode/results/$results" "$work_dir/AlterNetCode/results/DCM"
 printf 'Reading tables from AlterNetCode/results/%s/\n' "$results"
@@ -22,7 +23,7 @@ printf 'Plot output directory: %s\n' "$work_dir"
 
 for seed in 1 2 3 4 5; do
     mkdir "$work_dir/$seed"
-    pixi run Rscript --vanilla -e '
+    dcm_plot "$work_dir/$seed" '
         args <- commandArgs(trailingOnly = TRUE)
         setwd(args[1])
         seed <- as.integer(args[2])

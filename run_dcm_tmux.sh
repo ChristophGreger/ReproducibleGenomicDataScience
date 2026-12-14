@@ -20,7 +20,7 @@ fi
 PIXI_BIN="$(command -v pixi)"
 tmux new-session -d -s "$SESSION" -c "$REPO_DIR/AlterNetCode" \
     bash -c '
-        "$1" run python -u run_dcm.py
+        (source ../dcm_env.sh && "$1" run python -u run_dcm.py)
         run_status=$?
         printf "\nDCM command finished (exit code %s).\n" "$run_status"
         exec bash

@@ -23,6 +23,8 @@ On Linux x86_64 with [Pixi, tmux and the usual command-line tools](environment.m
 
 The [script](run_dcm_70.sh) starts a detached `alternet70` tmux session. It downloads and verifies five inputs, installs both Pixi environments, runs AlterNet ten times per network, prepares the plot tables and generates Figure 3 A–F. You can disconnect from SSH while it runs. No separate setup or raw read download is needed.
 
+Both DCM workflows use [dcm_env.sh](dcm_env.sh) to store the Pixi cache, R environment and temporary files under `files/runtime/` in this clone. The Python environment stays in `AlterNetCode/.pixi/`. On a university machine, clone into your directory under `/loctmp`. Existing caches elsewhere are left alone.
+
 The only change to the analysis is the fraction of samples with **TPM > 0** required for each APPRIS `protein_coding` transcript. Both runs use all 166 samples.
 
 | Filter | Minimum positive samples | Transcripts | Genes | TF isoforms |
@@ -38,7 +40,7 @@ tail -f AlterNetCode/results/DCM_70/run.log
 
 The last line reports the exit code. **0** means success. The networks, plot tables and **`DCMdescriptive_isoform.pdf`** are in `AlterNetCode/results/DCM_70/`. A new full run replaces the files there and appends to the log. To repeat just plot preparation and plotting after inference has finished, use `./run_dcm_70.sh --plots-only`. To run all stages in the foreground without tmux, use `./run_dcm_70.sh --foreground`.
 
-For the optional five repeats of panels E/F with R seeds 1–5, run `./figure_reproduction/repeat_dcm_plots.sh --dcm70` after the main run. This reuses the 70% network, prints the empirical p-values and saves each set of plots in a separate temporary directory.
+For the optional five repeats of panels E/F with R seeds 1–5, run `./figure_reproduction/repeat_dcm_plots.sh --dcm70` after the main run. This reuses the 70% network, prints the empirical p-values and saves each set of plots in a separate directory under `files/runtime/tmp/`.
 
 The original commands below still use the **90%** matrix, results and figure paths. The 70% run has nearly twice as many TF predictors and may need more time, disk space and RAM. [Matrix download and checksums](data.md#download-checksums) · [Rebuild the 70% matrix](Steps/Step3_CreatingTheMatrix/ReadMeFilteringandNormalization.md#70-expression-filter)
 
@@ -75,7 +77,7 @@ See [Rebuilding the inputs](environment.md#rebuilding-the-inputs) for the prepro
 Check that the pipeline imports successfully:
 
 ```bash
-(cd AlterNetCode && pixi run python -c "from alternet.runners.run_alternet import alternet_pipeline; print('Import OK')")
+(cd AlterNetCode && source ../dcm_env.sh && pixi run python -c "from alternet.runners.run_alternet import alternet_pipeline; print('Import OK')")
 ```
 
 ## Run
@@ -94,7 +96,7 @@ The script uses `DCM_as_aware.tsv` and `DCM_unique_isoforms.tsv` from your own D
 From the repository root, run
 
 ```bash
-(cd AlterNetCode && pixi run python ../figure_reproduction/prepare_dcm_plot_inputs.py)
+(cd AlterNetCode && source ../dcm_env.sh && pixi run python ../figure_reproduction/prepare_dcm_plot_inputs.py)
 ```
 
 The script writes three files to `AlterNetCode/results/DCM/`.
@@ -110,10 +112,10 @@ The first two files are tab-separated. The annotated network is comma-separated,
 After preparing the three files above, run this command from the repository root on Ubuntu (x86_64).
 
 ```bash
-(cd figure_reproduction && pixi run plot)
+(cd figure_reproduction && source ../dcm_env.sh && dcm_plot . 'source("descriptive_plots.R")')
 ```
 
-On the first run, Pixi installs R 4.4.3 and the plotting packages from the lockfile into your user cache. You only need Pixi and can run the whole step without administrator privileges. [Pixi installation](https://pixi.prefix.dev/latest/installation/)
+On the first run, Pixi installs R 4.4.3 and the plotting packages from the lockfile into `files/runtime/cache/pixi/`. You only need Pixi and can run the whole step without administrator privileges. [Pixi installation](https://pixi.prefix.dev/latest/installation/)
 
 The script reads the six DCM tables from `AlterNetCode/results/DCM/` and saves panels A–F in `figure_reproduction/DCMdescriptive_isoform.pdf`. Its `print()` call also creates `Rplots.pdf` in the same folder. The histograms and empirical p-values in E/F can vary between runs because the script samples without setting a seed. [Plot script](figure_reproduction/descriptive_plots.R) · [R environment](figure_reproduction/pixi.toml)
 
