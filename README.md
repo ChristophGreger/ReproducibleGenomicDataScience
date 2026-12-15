@@ -15,6 +15,8 @@ cd ReproducibleGenomicDataScience
 
 ## Run DCM with the 70% expression filter
 
+The full run on `bs201` took **15 h 08 min 55 s** and produced **6.47 GB** of results. Allow extra space for the inputs and Pixi environments. [Compare isoform counts with the paper](#figure-3ef-comparison) · [Open the 70% figure (PDF)](figure_reproduction/DCMdescriptive_isoform_70.pdf)
+
 On Linux x86_64 with [Pixi, tmux and the usual command-line tools](environment.md#dcm-setup-and-execution) installed, run this single command from the repository root after cloning.
 
 ```bash
@@ -42,11 +44,11 @@ The last line reports the exit code. **0** means success. The networks, plot tab
 
 For the optional five repeats of panels E/F with R seeds 1–5, run `./figure_reproduction/repeat_dcm_plots.sh --dcm70` after the main run. This reuses the 70% network, prints the empirical p-values and saves each set of plots in a separate directory under `files/runtime/tmp/`.
 
-The original commands below still use the **90%** matrix, results and figure paths. The 70% run has nearly twice as many TF predictors and may need more time, disk space and RAM. [Matrix download and checksums](data.md#download-checksums) · [Rebuild the 70% matrix](Steps/Step3_CreatingTheMatrix/ReadMeFilteringandNormalization.md#70-expression-filter)
+The original commands below still use the **90%** matrix, results and figure paths. [Matrix download and checksums](data.md#download-checksums) · [Rebuild the 70% matrix](Steps/Step3_CreatingTheMatrix/ReadMeFilteringandNormalization.md#70-expression-filter)
 
 ## Download the completed DCM results
 
-The full run on `bs201.ur.de` took **about 8 hours**. To use its results directly, run the download script from the repository root. It uses Bash, `curl`, `tar` and either `sha256sum` or `shasum`.
+The original **90%** run on `bs201.ur.de` took **about 8 hours**. To use its results directly, run the download script from the repository root. It uses Bash, `curl`, `tar` and either `sha256sum` or `shasum`.
 
 ```bash
 ./download_dcm_results.sh
@@ -123,6 +125,8 @@ Details: [Data sources](data.md) · [Software environment](environment.md) · [R
 
 ## Reproduction Results
 
+### 90% expression filter
+
 We quantified 166 MAGNet DCM samples with kallisto. After `./setup_dcm.sh`, we ran `./run_dcm_tmux.sh` (ten repetitions per network, no fixed inference seed). We then ran `pixi run python ../figure_reproduction/prepare_dcm_plot_inputs.py` from `AlterNetCode/` and `pixi run plot` from `figure_reproduction/`.
 
 ![Reproduced DCM Figure 3 with all six panels A–F.](figure_reproduction/DCMdescriptive_isoform.png)
@@ -151,6 +155,32 @@ E/F count distinct non-principal transcription factor (TF) isoforms with a uniqu
 - **Expression scaling.** The released runner used unscaled TPMs. We followed the paper and standardized expression for both predictors and targets.
 - **Reference and annotations.** The authors' notebook starts from precomputed TPMs. The exact kallisto reference and annotation releases for their DCM run remain unknown. We used Ensembl 116 for quantification, BioMart and APPRIS. The authors' bundled DIGGER file supplied Pfam annotations for 1,203 of our 2,409 TF isoforms. [Data sources and release checks](data.md#ensembl-version-provenance)
 - **Sampling background.** The Figure 3 caption describes sampling from the filtered AS-aware network, while Section 4.3 specifies the unfiltered network. We used the filtered AS-aware network.
+
+### 70% expression filter
+
+We repeated the analysis on the same 166 DCM samples, lowering the minimum number of samples with TPM > 0 from 150 to 117. The observed counts moved closer to the published values but remained lower, especially in panel F.
+
+[![DCM Figure 3 A–F at 70% expression prevalence. The red lines mark 42 isoforms in E and 183 in F.](figure_reproduction/DCMdescriptive_isoform_70.png)](figure_reproduction/DCMdescriptive_isoform_70.pdf)
+
+[70% figure (PDF)](figure_reproduction/DCMdescriptive_isoform_70.pdf) · [90% figure (PDF)](figure_reproduction/DCMdescriptive_isoform.pdf) · [Published Figure 3](Paper.pdf#page=5)
+
+### Figure 3E/F comparison
+
+The red dashed lines mark the number of **distinct non-principal TF isoforms** in each panel. We counted each isoform once per panel, regardless of how many targets it had.
+
+| Figure 3 panel | Our 90% run | Our 70% run | Paper |
+| --- | ---: | ---: | ---: |
+| E · unique Pfam domain | 22 | 42 | 55 |
+| F · missing Pfam domain | 71 | 183 | 422 |
+
+**Empirical *p*-values in the saved figures**
+
+| Figure 3 panel | Our 90% run | Our 70% run | Paper |
+| --- | ---: | ---: | ---: |
+| E · unique Pfam domain | 0.986 | 0.049 | 0.001 |
+| F · missing Pfam domain | 0.787 | 0.001 | 0.001 |
+
+**Panel F showed consistent enrichment. Panel E was borderline.** We repeated the sampling on the same 70% network with R seeds 1–5 and 1,000 random subnetworks per seed. Panel F gave *p* = 0.001 in all five repeats. Panel E ranged from 0.042 to 0.056, falling below 0.05 in two of the five repeats. [Run and repeat the analysis](#run-dcm-with-the-70-expression-filter) · [Results by seed](reproducibility_log.md#15-december-2026--figure-3-with-the-70-expression-filter)
 
 ## AI Declaration
 
