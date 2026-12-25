@@ -79,4 +79,4 @@ These versions describe the bundled example files. The exact FASTA used for the 
 
 For this reproduction, the cDNA reference, BioMart mapping, and APPRIS table all use the human **Ensembl 116** annotation (GENCODE 50). We kept the authors' DIGGER file for the Pfam domain comparisons. It provides Pfam annotations for **1,203 of 2,409** TF isoforms in our filtered DCM matrix. We accepted this coverage limitation because the authors' bundled inputs have the same kind of gap.
 
-We have also reconstructed an Ensembl 116 exon/Pfam export from the official BioMart tables. Evaluating its use with appropriate transcript filters and missing-annotation handling could be a future seminar extension. The workflow and verification are documented in Step 4. [Exploratory BioMart workflow](Steps/Step4_DownloadingCreatingOwnDIGGER/README.md)
+[Step 4](Steps/Step4_DownloadingCreatingOwnDIGGER/README.md) documents how we reconstructed and verified an Ensembl 116 exon/Pfam export from the official BioMart tables. [Step 5](Steps/Step5_Extension/README.md) outlines my plan to look into how AlterNet handles missing Pfam annotations and compare the two annotation files.
