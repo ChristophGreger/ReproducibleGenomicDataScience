@@ -83,6 +83,17 @@ The resulting matrix contains **24,397 transcripts from 11,347 genes across 166 
 
 An independent check selected the rows with at least 150 positive TPM values from the previously verified 50% output. The SHA-256 checksum of those rows and the original header matched the new TSV exactly, verifying retained IDs, TPM field values, and row and column order.
 
+## 50% expression filter
+
+The [50% launcher](../../README.md#run-dcm-with-the-50-expression-filter) downloads the prepared matrix. To rebuild it from the unfiltered TPMs and APPRIS 116, run the following from the repository root with a new output directory.
+
+```bash
+python3 Steps/Step3_CreatingTheMatrix/filter_transcripts.py \
+    --min-positive-fraction 0.5 --output-dir files/matrix/filtered_50
+```
+
+At least **83 of 166 samples** must have TPM > 0. The filter retains **71,320 transcripts from 15,278 genes**, including **7,266 TF isoforms**. Exactly 739 transcripts pass at the boundary of 83 positive samples. Applying the stricter cutoffs to this matrix reproduces both the 70% and 90% TSVs byte for byte. [Checksums](../../data.md#download-checksums)
+
 ## 70% expression filter
 
 The [one-command DCM run](../../README.md#run-dcm-with-the-70-expression-filter) downloads the prepared 70% matrix. To rebuild it from the unfiltered matrix and APPRIS 116, run the following from the repository root before downloading. The destination directory must be new.

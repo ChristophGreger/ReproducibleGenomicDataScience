@@ -13,6 +13,26 @@ git clone https://github.com/ChristophGreger/ReproducibleGenomicDataScience.git
 cd ReproducibleGenomicDataScience
 ```
 
+## Run DCM with the 50% expression filter
+
+On Linux x86_64, run this from the freshly cloned repository.
+
+```bash
+./run_dcm_50.sh
+```
+
+The script starts a detached **tmux** session named `alternet50`. It downloads and verifies the five inputs, installs the Python and R environments, runs AlterNet ten times per network, performs postprocessing and plots Figure 3 A–F. It uses the **original DIGGER file** with BioMart and APPRIS 116. If needed, it installs Pixi and tmux locally without administrator rights. [System tools](environment.md#dcm-setup-and-execution) · [Input checksums](data.md#download-checksums)
+
+The [50% matrix](Steps/Step3_CreatingTheMatrix/ReadMeFilteringandNormalization.md#50-expression-filter) retains APPRIS `protein_coding` transcripts with **TPM > 0 in at least 83 of 166 samples**. It contains 71,320 transcripts from 15,278 genes, including 7,266 TF isoforms.
+
+| Action | Command |
+| --- | --- |
+| Attach to the session | `./run_dcm_50.sh --attach` |
+| Follow the log | `tail -f AlterNetCode/results/DCM_50/run.log` |
+| Rebuild plot inputs and plots after inference and postprocessing | `./run_dcm_50.sh --plots-only` |
+
+Once the session starts, you can disconnect from SSH. To detach while viewing it, press **Ctrl+B**, then **D**. Check the last log entry for exit code 0. The networks and `DCMdescriptive_isoform.pdf` are in `AlterNetCode/results/DCM_50/`. A new full run writes to the same directory. The 70% and 90% runs have separate output paths.
+
 ## Run DCM with the 70% expression filter
 
 The full run on `bs201` took **15 h 08 min 55 s** and produced **6.47 GB** of results. Allow extra space for the inputs and Pixi environments. [Compare isoform counts with the paper](#figure-3ef-comparison) · [Open the 70% figure (PDF)](figure_reproduction/DCMdescriptive_isoform_70.pdf)
@@ -25,16 +45,17 @@ On Linux x86_64 with [Pixi, tmux and the usual command-line tools](environment.m
 
 The [script](run_dcm_70.sh) starts a detached `alternet70` tmux session. It downloads and verifies five inputs, installs both Pixi environments, runs AlterNet ten times per network, prepares the plot tables and generates Figure 3 A–F. You can disconnect from SSH while it runs. No separate setup or raw read download is needed.
 
-Both DCM workflows use [dcm_env.sh](dcm_env.sh) to store the Pixi cache, R environment and temporary files under `files/runtime/` in this clone. The Python environment stays in `AlterNetCode/.pixi/`. On a university machine, clone into your directory under `/loctmp`. Existing caches elsewhere are left alone.
+All DCM workflows use [dcm_env.sh](dcm_env.sh) to store the Pixi cache, R environment and temporary files under `files/runtime/` in this clone. The Python environment stays in `AlterNetCode/.pixi/`. Existing caches elsewhere are left alone.
 
-The only change to the analysis is the fraction of samples with **TPM > 0** required for each APPRIS `protein_coding` transcript. Both runs use all 166 samples.
+All three runs use the same 166 samples and the same annotations. Only the required fraction of samples with **TPM > 0** for each APPRIS `protein_coding` transcript changes.
 
 | Filter | Minimum positive samples | Transcripts | Genes | TF isoforms |
 | --- | ---: | ---: | ---: | ---: |
 | Original 90% | 150 | 24,397 | 11,347 | 2,409 |
-| New 70% | 117 | 46,974 | 14,036 | 4,786 |
+| 70% | 117 | 46,974 | 14,036 | 4,786 |
+| 50% | 83 | 71,320 | 15,278 | 7,266 |
 
-Use `tmux attach -t alternet70` to watch the run. Detach with **Ctrl+B**, then **D**. The session closes when the script finishes. Check the log at any time with
+Use `./run_dcm_70.sh --attach` to watch the run. Detach with **Ctrl+B**, then **D**. The session closes when the script finishes. Check the log at any time with
 
 ```bash
 tail -f AlterNetCode/results/DCM_70/run.log

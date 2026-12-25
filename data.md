@@ -8,7 +8,7 @@ Run `bash download_dcm_inputs.sh` from the repository root, or use `./setup_dcm.
 
 The original example files are `allTFs_hg38.txt`, `appris_data.appris.txt`, `biomart.txt`, `digger_data.csv`, and `minimal_NF_magnet_prefiltered_tpm.tsv`, hosted in this [Google Drive folder](https://drive.google.com/drive/folders/1p0U4Lhh7bhk_Rjd-Cs-RZUGlXKb0laK3). Their contents and local paths are preserved. The DCM run uses the original DIGGER file and TF list together with our prepared Ensembl 116 inputs; the other three original files remain available for the authors' minimal example and annotation comparisons.
 
-For the [70% run](README.md#run-dcm-with-the-70-expression-filter), `./run_dcm_70.sh` calls `./download_dcm_inputs.sh --dcm70`. You can also run that download command on its own. It fetches the [70% TPM matrix](https://drive.google.com/file/d/1FKsaAr1gJuZsPtZKj99Uqe_HzIkWoCSH/view?usp=drivesdk), Ensembl 116 BioMart and APPRIS tables, DIGGER file and TF list. The four annotation inputs are shared. The two filtered matrices have separate paths and checksums. Both come from the same unfiltered matrix, which is only needed to [rebuild the filtered inputs](Steps/Step3_CreatingTheMatrix/ReadMeFilteringandNormalization.md#70-expression-filter).
+The [50%](README.md#run-dcm-with-the-50-expression-filter) and [70%](README.md#run-dcm-with-the-70-expression-filter) launchers each download the matching TPM matrix and four shared inputs (BioMart 116, APPRIS 116, original DIGGER and TF list). To download just these inputs, run `./download_dcm_inputs.sh --dcm50` or `./download_dcm_inputs.sh --dcm70`. The loader checks the [50% archive](https://drive.google.com/file/d/1V5biXPoTCoQSiiiuzJnXUIkuBMCgwlQX/view?usp=drivesdk) before decompression and verifies the resulting TSV. The [70% matrix](https://drive.google.com/file/d/1FKsaAr1gJuZsPtZKj99Uqe_HzIkWoCSH/view?usp=drivesdk) is already a TSV. All three matrices come from the same unfiltered input. [Rebuild the matrices](Steps/Step3_CreatingTheMatrix/ReadMeFilteringandNormalization.md#50-expression-filter)
 
 ## MAGNet RNA-seq reads
 
@@ -62,6 +62,8 @@ daafc3331285e95ea4efdeb359eb176840e77c16d905630f2788d1141e224bdc  files/kallisto
 e407073c2db6760e19ffd652bb0449af371064d07f76bcc8633e108bd6c4e668  files/matrix/transcript_tpm_unfiltered.tsv
 7f765ba264becd0d799bd9aa2757e4b3419e56f334ca3520ebdc24e8de6a5aa2  files/matrix/filtered/transcript_tpm_filtered.tsv
 1dfb1d1e25ce4fa2bb75a3145487b2ece1f05b622aa76f017cba8266f87476d5  files/matrix/filtered_70/transcript_tpm_filtered.tsv
+90ac12db95876bd92be637ccd1fc1705861f38e2dcb41bb59af523a5743cfdb1  DCM_transcript_tpm_filtered_50.tsv.gz
+3f5e88ee8f33c732438010a9d83a7186ded9ff5f9647fb27af7f39616321ce85  files/matrix/filtered_50/transcript_tpm_filtered.tsv
 bf5a206246dcd64b48de9c103788f9773de3144f7f83463381bbc18d863d020e  files/special_files/biomart_ensembl116.txt
 a69a3e7ffc194d934c8bdeed8eaef1a9127aa3db71b697f26313170497b3bad0  files/special_files/appris_data.appris.txt
 31589edf4d87ac6d4cbc0175c362d8a8171204260a59670b3000df449715cf4a  AlterNetCode/data/allTFs_hg38.txt

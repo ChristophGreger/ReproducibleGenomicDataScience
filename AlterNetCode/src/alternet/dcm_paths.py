@@ -6,10 +6,13 @@ from pathlib import Path
 
 def parse_dcm_paths(project_dir):
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dcm70", action="store_true",
-                        help="Use the 70%% expression filter and DCM_70 results (default: 90%% and DCM)")
-    dcm70 = parser.parse_args().dcm70
+    filters = parser.add_mutually_exclusive_group()
+    for cutoff in (50, 70):
+        filters.add_argument(f"--dcm{cutoff}", dest="cutoff", action="store_const", const=cutoff,
+                             help=f"Use the {cutoff}%% matrix and DCM_{cutoff} results (default: 90%% and DCM)")
+    cutoff = parser.parse_args().cutoff
+    suffix = f"_{cutoff}" if cutoff else ""
     root = Path(project_dir)
-    matrix_dir = root / "files/matrix" / ("filtered_70" if dcm70 else "filtered")
-    results_dir = root / "AlterNetCode/results" / ("DCM_70" if dcm70 else "DCM")
+    matrix_dir = root / "files/matrix" / f"filtered{suffix}"
+    results_dir = root / "AlterNetCode/results" / f"DCM{suffix}"
     return matrix_dir / "transcript_tpm_filtered.tsv", results_dir

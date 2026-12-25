@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
-# Default: original DCM setup. Use --dcm70 for the five 70% run inputs.
+# Default: original DCM setup. --dcm50 and --dcm70 each fetch five inputs.
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 download_tmp=""
+unpacked_tmp=""
 
 cleanup() {
     if [[ -n "$download_tmp" ]]; then
         rm -f -- "$download_tmp"
+    fi
+    if [[ -n "$unpacked_tmp" ]]; then
+        rm -f -- "$unpacked_tmp"
     fi
 }
 trap cleanup EXIT
@@ -24,6 +28,7 @@ checksum() {
 
 download() {
     local file_id="$1" relative_path="$2" expected_sha256="$3"
+    local gzip_sha256="${4:-}"
     local target="$REPO_DIR/$relative_path"
 
     if [[ -f "$target" ]] && [[ "$(checksum "$target")" == "$expected_sha256" ]]; then
@@ -38,6 +43,17 @@ download() {
         "https://drive.usercontent.google.com/download?id=${file_id}&export=download&confirm=t" \
         --output "$download_tmp"
 
+    if [[ -n "$gzip_sha256" ]]; then
+        if [[ "$(checksum "$download_tmp")" != "$gzip_sha256" ]]; then
+            printf 'Checksum mismatch for the compressed %s.\n' "$relative_path" >&2
+            exit 1
+        fi
+        unpacked_tmp="$(mktemp "${target}.tsv.XXXXXX")"
+        gzip -dc "$download_tmp" > "$unpacked_tmp"
+        rm -f -- "$download_tmp"
+        download_tmp="$unpacked_tmp"
+        unpacked_tmp=""
+    fi
     if [[ "$(checksum "$download_tmp")" != "$expected_sha256" ]]; then
         printf 'Checksum mismatch for %s. Check the Drive link or try again.\n' "$relative_path" >&2
         exit 1
@@ -50,12 +66,17 @@ if [[ $# == 0 ]]; then
     download "1MCmsYYRK2_YOY00P4Ge3eTsVKy69Q_rj" \
         "files/matrix/filtered/transcript_tpm_filtered.tsv" \
         "7f765ba264becd0d799bd9aa2757e4b3419e56f334ca3520ebdc24e8de6a5aa2"
+elif [[ $# == 1 && $1 == --dcm50 ]]; then
+    download "1V5biXPoTCoQSiiiuzJnXUIkuBMCgwlQX" \
+        "files/matrix/filtered_50/transcript_tpm_filtered.tsv" \
+        "3f5e88ee8f33c732438010a9d83a7186ded9ff5f9647fb27af7f39616321ce85" \
+        "90ac12db95876bd92be637ccd1fc1705861f38e2dcb41bb59af523a5743cfdb1"
 elif [[ $# == 1 && $1 == --dcm70 ]]; then
     download "1FKsaAr1gJuZsPtZKj99Uqe_HzIkWoCSH" \
         "files/matrix/filtered_70/transcript_tpm_filtered.tsv" \
         "1dfb1d1e25ce4fa2bb75a3145487b2ece1f05b622aa76f017cba8266f87476d5"
 else
-    printf 'Usage: %s [--dcm70]\n' "$0" >&2
+    printf 'Usage: %s [--dcm50 | --dcm70]\n' "$0" >&2
     exit 2
 fi
 
@@ -76,7 +97,7 @@ download "1E0LOj6GcYxXQHPzF0gmiJHburdZoMm5J" \
     "6c58c2b015c800b8a82447635e3787b292388d691236c46de01d3a8e4312113b"
 
 if [[ $# == 1 ]]; then
-    printf 'All DCM 70%% inputs are ready.\n'
+    printf 'All DCM %s%% inputs are ready.\n' "${1#--dcm}"
     exit 0
 fi
 

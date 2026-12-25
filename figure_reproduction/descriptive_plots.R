@@ -23,9 +23,11 @@ base_theme<-theme_bw()+theme(
 
 
 results_dir <- "../AlterNetCode/results/DCM"
-if ("--dcm70" %in% commandArgs(trailingOnly = TRUE)) {
+run_flags <- intersect(commandArgs(trailingOnly = TRUE), c("--dcm50", "--dcm70"))
+if (length(run_flags) > 1) stop("Choose only one expression cutoff.")
+if (length(run_flags) == 1) {
   # Keep both the explicit ggsave output and the default Rplots.pdf with this run.
-  setwd("../AlterNetCode/results/DCM_70")
+  setwd(paste0(results_dir, "_", sub("^--dcm", "", run_flags)))
   results_dir <- "."
 }
 

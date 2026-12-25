@@ -5,7 +5,7 @@ From the AlterNetCode directory, run:
     pixi run python run_dcm.py
 
 Results are written to AlterNetCode/results/DCM/ with the prefix DCM.
-With --dcm70 the 70% matrix and results/DCM_70/ are used instead.
+Use --dcm50 or --dcm70 for the corresponding matrix and results/DCM_50/ or results/DCM_70/.
 The pipeline standardizes the TPM matrices before network inference.
 """
 

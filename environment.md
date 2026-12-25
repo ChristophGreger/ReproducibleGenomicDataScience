@@ -17,7 +17,9 @@ The DCM analysis runs on the university workstation `bs201.ur.de` with **Debian 
 | GNU Awk | 5.2.1 | Extracts the checksum from command output. |
 | Python | See Pixi lockfile | Executes AlterNet; installed by Pixi. |
 
-The [70% workflow](README.md#run-dcm-with-the-70-expression-filter) uses the same Linux x86_64 tools. It runs `pixi install` in both `AlterNetCode/` and `figure_reproduction/` before inference. The second environment provides R 4.4.3 and the plotting packages. The wrapper uses `tee` to append terminal output to `AlterNetCode/results/DCM_70/run.log`. Use `./run_dcm_70.sh --foreground` if tmux is unavailable and keep the terminal connected.
+The [50%](README.md#run-dcm-with-the-50-expression-filter) and [70%](README.md#run-dcm-with-the-70-expression-filter) launchers share [run_dcm_filtered.sh](run_dcm_filtered.sh). On Linux x86_64 they require Bash, Git, curl, CA certificates, gzip, awk and standard coreutils including `sha256sum`. They use Pixi and tmux from the current PATH if available. Otherwise the launcher verifies and installs [Pixi 0.86.0](https://github.com/prefix-dev/pixi/releases/tag/v0.86.0) under `files/runtime/bin/` and uses [pixi exec](https://pixi.prefix.dev/latest/reference/cli/pixi/exec/) to provide tmux when needed. Use the same launcher with `--attach` to reconnect.
+
+Each run installs both Pixi environments before inference. The second environment provides R 4.4.3 and the plotting packages. The launcher appends output to `run.log` in the matching results directory. With `--foreground`, keep the terminal connected. With `--plots-only`, the previously saved isoform-specific tables must already contain the intended annotations.
 
 ## Rebuilding the inputs
 

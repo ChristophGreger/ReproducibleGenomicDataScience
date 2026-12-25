@@ -183,3 +183,13 @@ The script prints the temporary output directory and the E/F p-values for each s
 
 - As proposed in my [seminar presentation](Presentation/2026-12-16/AlterNet.tex#L320-L334), I want to build my own “DIGGER” file for AlterNet using exon and Pfam IDs from **Ensembl 116 BioMart**. I want to find out how much the choice of annotation affects TF isoform coverage and the results for Figure 3E/F.
 - In [Step 5](Steps/Step5_Extension/README.md), I will reuse the BioMart export from [Step 4](Steps/Step4_DownloadingCreatingOwnDIGGER/README.md). I want to understand how AlterNet handles missing Pfam annotations and how that affects the counts in Figure 3F.
+
+## 25 December 2026 · Reusing the networks for a different DIGGER file
+
+- I checked where AlterNet saves the networks. The [runner](AlterNetCode/src/alternet/runners/run_alternet.py#L82-L103) writes `DCM_canonical.tsv` and `DCM_as_aware.tsv` before postprocessing. ChatGPT verified the row counts of all four saved networks against the filtering logs for the 90% and 70% runs. Since DIGGER only supplies annotations, I can reuse the same inferred edges and importance scores when I change the annotation file.
+
+## 25 December 2026 · Preparing the 50% DCM run with the original DIGGER file
+
+- For the expression cutoff in Section 4.2 of the paper, I asked ChatGPT to prepare a new run with the original DIGGER file. The [Step 3 filter](Steps/Step3_CreatingTheMatrix/ReadMeFilteringandNormalization.md#50-expression-filter) kept APPRIS 116 `protein_coding` transcripts with TPM > 0 in at least **83 of 166 samples**. This retained **71,320 transcripts from 15,278 genes**, including **7,266 TF isoforms**. The stricter 70% and 90% subsets matched our previous matrices byte for byte.
+- With my approval, ChatGPT uploaded the [compressed 50% matrix](https://drive.google.com/file/d/1V5biXPoTCoQSiiiuzJnXUIkuBMCgwlQX/view?usp=drivesdk) to the shared project folder. ChatGPT downloaded all five inputs into an empty test directory without signing in and verified their [SHA-256 checksums](data.md#download-checksums).
+- [`./run_dcm_50.sh`](run_dcm_50.sh) launches setup, ten repetitions per network, postprocessing and Figure 3 in tmux session `alternet50`. The output directory is `AlterNetCode/results/DCM_50/`. [Run instructions](README.md#run-dcm-with-the-50-expression-filter)
