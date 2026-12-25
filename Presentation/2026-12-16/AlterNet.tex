@@ -1,0 +1,336 @@
+% Compile here with 'tectonic AlterNet.tex'. The discussion file compiles separately.
+% Target 7:00 including slide changes. The times below are checkpoints, not a script.
+% Start the network comparison at 1:25. Start the proposal at 4:25.
+% Finish with the robustness proposal on slide 15.
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{preamble.tex}
+
+% The three pairs are taken directly from the paper and the two saved R plots.
+\newcommand{\paperpair}{\includegraphics[page=5,trim=185bp 280bp 76bp 373bp,
+                                   clip,width=\linewidth]{../../Paper.pdf}}
+\newcommand{\runpair}[1]{\includegraphics[trim=226bp 8bp 7bp 168bp,
+                                   clip,width=\linewidth]{\runfile{#1}}}
+\newcommand{\pairpage}[6]{%
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.678\textwidth}#1\end{column}
+    \begin{column}{.302\textwidth}
+      \structure{E \enspace Unique domain}\par\smallskip
+      \textbf{#2 isoforms}\par
+      $p=#3$\par\bigskip
+      \structure{F \enspace Missing domain}\par\smallskip
+      \textbf{#4 isoforms}\par
+      $p=#5$
+    \end{column}
+  \end{columns}
+  \bigskip
+  {\centering #6\par}}
+
+\begin{document}
+
+\section{AlterNet}
+
+% 00:00   8 s
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% 00:08   17 s
+\begin{frame}{From DNA to RNA}
+  \centering
+  \includegraphics[width=.98\linewidth,trim=0bp 36bp 0bp 68bp,clip]{figures/transcription.png}\par
+  \bigskip
+  \textbf{Transcription factors (TFs)} are proteins that bind DNA and regulate gene activity.
+  \source{AI-generated schematic. \paper{Hoffmann et al. (2026), p.~2.}}
+\end{frame}
+
+% 00:25   20 s
+\begin{frame}{Alternative splicing produces different RNA isoforms}
+  \centering
+  \includegraphics[width=.98\linewidth,trim=0bp 54bp 0bp 74bp,clip]{figures/splicing.png}\par
+  \bigskip
+  A single gene can encode \textbf{several isoforms of the same transcription factor}.
+  \source{AI-generated schematic. \paper{Hoffmann et al. (2026), pp.~2 and 5.}}
+\end{frame}
+
+% 00:45   20 s
+\begin{frame}{Which TFs help predict a target gene's activity?}
+  \textbf{166 heart samples}\quad One row per sample
+  \bigskip
+
+  {\renewcommand{\arraystretch}{1.55}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+    \toprule
+    \structure{Features $X$} & RNA levels of TF genes or their isoforms\\
+    \structure{Target $y$} & Total RNA level of one target gene in the same sample\\
+    \bottomrule
+  \end{tabular*}\par}
+  \bigskip
+  The most informative TFs are \textbf{candidate regulators} of that gene.
+  \source{\paper{Hoffmann et al., Section 4.1 and Table 4.} MAGNet cohort with dilated cardiomyopathy (DCM).}
+\end{frame}
+
+% 01:05   20 s
+\begin{frame}{Can summing isoforms hide regulatory links?}
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm,>=stealth,thick]
+    \node[anchor=west,text=ink] at (0,3.38) {TF expression};
+    \node[text=ink] at (6.2,3.38) {Features $X$};
+    \node[text=ink] at (12.0,3.38) {Target $y$};
+    \node (start) at (1.3,1.58) {Transcripts};
+    \node (genes) at (6.2,2.52) {Sum by gene};
+    \node (isos) at (6.2,.64) {Keep isoforms separate};
+    \node[align=center] (end) at (12,1.58) {Target gene\\expression};
+    \draw[->,other] (start.east) -- (3.15,1.58) |- (genes.west);
+    \draw[->,ink] (start.east) -- (3.15,1.58) |- (isos.west);
+    \draw[->,other] (genes.east) -- (9.5,2.52) |- ([yshift=5pt]end.west);
+    \draw[->,ink] (isos.east) -- (9.5,.64) |- ([yshift=-5pt]end.west);
+  \end{tikzpicture}\par
+  \bigskip
+  Both models predict the same target from different TF inputs.
+  \source{\paper{Hoffmann et al., Figure 1.} Both models use GRNBoost2.}
+\end{frame}
+
+\section{Reproduction}
+
+% 01:25   25 s
+\begin{frame}{Edge weights represent feature importance}
+  \centering
+  % Illustrative importance scores. Each unit adds 0.34 pt of stroke width.
+  \begin{tikzpicture}[x=1cm,y=1cm,>=stealth,
+      tf/.style={draw=other,thick,circle,font=\small,minimum size=9.6mm,inner sep=0pt},
+      gene/.style={draw=other,thick,minimum width=15mm,minimum height=8mm},
+      edge/.style={->,other,shorten <=1.5pt,shorten >=1.5pt},
+      selected/.style={edge,ink},
+      tag/.style={font=\small,above,inner sep=2pt}]
+    \node[text=ink] at (3.15,3.8) {Gene-level network};
+    \node[text=ink] at (10.85,3.8) {AS-aware network};
+
+    \node[tf] (A) at (.76,2.77) {TF A};
+    \node[tf] (B) at (.76,.47) {TF B};
+    \node[gene] (G1) at (5.5,2.77) {Gene 1};
+    \node[gene] (G2) at (5.5,.47) {Gene 2};
+    \draw[edge,line width=.68pt] (A) -- node[tag] {\textbf{2}} (G1);
+    \draw[edge,line width=1.02pt] (B) -- node[tag] {\textbf{3}} (G2);
+
+    \node[tf] (A1) at (8.46,2.77) {TF A$_1$};
+    \node[tf] (A2) at (8.46,1.62) {TF A$_2$};
+    \node[tf] (B1) at (8.46,.47) {TF B$_1$};
+    \node[gene] (H1) at (13.2,2.77) {Gene 1};
+    \node[gene] (H2) at (13.2,.47) {Gene 2};
+    \draw[selected,line width=2.38pt] (A1) -- node[tag] {\textbf{7} (stronger)} (H1);
+    \draw[selected,line width=1.36pt] (A2) -- node[tag,sloped] {\textbf{4} (new)} (H2.north west);
+    \draw[edge,line width=1.02pt] (B1) -- node[tag] {\textbf{3}} (H2);
+  \end{tikzpicture}\par
+  \medskip
+  \raggedright
+  \structure{Isoform-specific network (blue edges)}
+  \begin{itemize}
+    \item \textbf{New}\quad No matching edge in the gene-level network
+    \item \textbf{Stronger}\quad Much higher weight than the matching gene-level edge
+  \end{itemize}
+  \source{Thicker arrows indicate higher importance. \paper{Method based on Hoffmann et al., Section 4.1.}}
+\end{frame}
+
+% 01:50   25 s
+\begin{frame}{The paper finds more domain differences than expected}
+  \centering
+  TF isoforms with an \textbf{extra (E)} or \textbf{missing (F)} domain relative to the principal isoform
+  \bigskip
+
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.595\textwidth}
+      \paperpair
+    \end{column}
+    \begin{column}{.37\textwidth}
+      \textcolor{marker}{\textbf{Red line}}\par\smallskip
+      Count in the isoform-specific network
+      \bigskip
+
+      \textbf{Grey bars}\par\smallskip
+      Counts from 1,000 random draws of the same number of edges from the filtered AS-aware network
+    \end{column}
+  \end{columns}
+  \source{\creditthree}
+\end{frame}
+
+% 02:15   40 s
+\begin{frame}{The paper and notebook disagree on the cutoff}
+  \structure{Private input matrix}\quad Rebuilt with kallisto from 166 samples
+  \bigskip
+
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \node[anchor=west,text=ink] at (0,3.38) {Cutoff};
+    \node[text=ink] at (4.72,3.38) {Min.\ samples};
+    \node[anchor=west,text=ink] at (6.6,3.38) {TF isoforms in my data};
+    \foreach \y/\who/\q/\tot/\bar/\lab/\clr in {
+      2.55/Paper/50/83/6.03/{7,266}/other,
+      1.53/Notebook/90/150/2.00/{2,409}/ink,
+       .51/Rerun/70/117/3.97/{4,786}/ink}{
+      \node[anchor=west] at (0,\y) {\who};
+      \node[anchor=east] at (3.65,\y) {\textbf{\q\%}};
+      \node at (4.72,\y) {\tot\ of 166};
+      \fill[\clr] (6.7,\y-.22) rectangle (6.7+\bar,\y+.22);
+      \node[anchor=west] at (6.7+\bar,\y) {\lab};
+    }
+    \draw[thin] (6.7,.1)--(6.7,2.95);
+  \end{tikzpicture}\par
+  \medskip
+  Cutoff = minimum share of samples expressing each \textbf{transcript}
+\end{frame}
+
+% 02:55   25 s
+\begin{frame}{At 90\%, neither panel shows enrichment}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.59\textwidth}
+      \runpair{}
+    \end{column}
+    \begin{column}{.38\textwidth}
+      \setlength{\tabcolsep}{3pt}
+      \renewcommand{\arraystretch}{1.2}
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+        \toprule
+        & \textbf{90\% run} & \paper{\textbf{Paper}}\\
+        \midrule
+        \multicolumn{3}{@{}l}{\structure{E \enspace Unique domain}}\\
+        Isoforms & \textbf{\strictE} & \textbf{\paperE}\\
+        $p$ & \strictPE & \paperP\\
+        \midrule
+        \multicolumn{3}{@{}l}{\structure{F \enspace Missing domain}}\\
+        Isoforms & \textbf{\strictF} & \textbf{\paperF}\\
+        $p$ & \strictPF & \paperP\\
+        \bottomrule
+      \end{tabular*}
+    \end{column}
+  \end{columns}
+  \source{\project{DCM, 90\% filter, 8 hours.}}
+\end{frame}
+
+% 03:20   35 s
+\begin{frame}{At 70\%, both panels show enrichment}
+  \pairpage{\runpair{_70}}{\relaxedE}{\relaxedPE}{\relaxedF}{\relaxedPF}
+    {Panel F\quad \textbf{183} here, \textbf{422} in the paper. Both give $p=0.001$.}
+\end{frame}
+
+% 03:55   30 s
+\begin{frame}{Partial reproduction at 70\%}
+  \centering
+  Same network, five sampling seeds, 1,000 draws each
+  \bigskip
+
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \foreach \tick/\val in {0/0.00,1/0.02,2/0.04,3/0.06}{
+       \node[anchor=east,font=\small] at (0,\tick) {\val};
+       \draw[black!17] (0,\tick)--(9.4,\tick);
+    }
+    \node[left,font=\small] at (-.12,3.51) {$p$};
+    \draw[thin] (0,3.35)--(0,0)--(9.4,0);
+    \draw[dashed,other,thick] (0,2.5)--(9.4,2.5) node[right,black,font=\small] {0.05};
+    \foreach \seed/\val in {1/0.042,2/0.055,3/0.055,4/0.056,5/0.049}{
+       \pgfmathsetmacro{\xx}{1.82*\seed-.72}
+       \fill[ink] (\xx,\val*50) circle (2.35pt);
+       \ifnum\seed=1
+         \node[below,text=ink,font=\small] at (\xx,\val*50-.04) {\val};
+       \else
+         \node[above,text=ink,font=\small] at (\xx,\val*50+.05) {\val};
+       \fi
+       \fill[other] (\xx-.078,-.028) rectangle (\xx+.078,.128);
+       \node[below,font=\small] at (\xx,-.1) {Seed \seed};
+    }
+    \node[right,text=ink] at (10.13,3.12) {\textbf{E}\quad Unique};
+    \node[right,text=other] at (10.13,.53) {\textbf{F}\quad Missing};
+    \node[right,text=other,font=\small] at (10.13,.02) {$p=0.001$ each};
+  \end{tikzpicture}\par
+  \medskip
+  \textbf{E}\enspace 2 of 5 below 0.05\qquad\qquad \textbf{F}\enspace 5 of 5 below 0.05
+\end{frame}
+
+\section{Proposed robustness analysis}
+
+% 04:25   40 s
+% The release matches refer to the public example files. The original DCM
+% reference is unknown. See data.md and the 9/10 November reproducibility log.
+\begin{frame}{Why the Ensembl release matters}
+  \centering
+  {\renewcommand{\arraystretch}{1.2}
+  \begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lcc@{}}
+    \toprule
+    Input & Authors' public files & My runs\\
+    \midrule
+    Transcript reference & Unspecified & 116\\
+    Transcript-to-gene map (BioMart) & 112 & 116\\
+    Principal isoforms (APPRIS) & 113 & 116\\
+    Exons and domains (DIGGER) & Matches a subset of 98 & Same file\\
+    \bottomrule
+  \end{tabular*}\par}
+  \bigskip
+  \begin{itemize}
+    \item The older APPRIS file lacks \textbf{1,034 TF isoforms} from my 90\% matrix.
+    \item BioMart also provides the \textbf{exon and Pfam IDs} AlterNet reads from DIGGER.
+  \end{itemize}
+\end{frame}
+
+% 05:05   30 s
+\begin{frame}{DIGGER covers fewer than half of the TF isoforms}
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \node[anchor=west,text=ink] at (0,2.50) {Cutoff};
+    \node[anchor=west,text=ink] at (2.05,2.50) {TF isoforms with a domain ID};
+    \node[anchor=east,text=ink] at (13.7,2.50) {Coverage};
+    \foreach \y/\q/\a/\b/\n/\perc in {
+      1.64/90/1203/2409/{1,203 of 2,409}/49.9,
+       .55/70/2006/4786/{2,006 of 4,786}/41.9}{
+      \node[anchor=west] at (0,\y) {\q\%};
+      \fill[other!18] (2.15,\y-.22) rectangle (2.15+.00129*\b,\y+.22);
+      \fill[ink] (2.15,\y-.22) rectangle (2.15+.00129*\a,\y+.22);
+      \node[anchor=east] at (11.4,\y) {\n};
+      \node[anchor=east] at (13.7,\y) {\textbf{\perc\%}};
+    }
+    \draw[thin] (2.15,.10)--(2.15,2.08);
+  \end{tikzpicture}\par
+  \medskip
+  \bigskip
+  \structure{Proposed alternative}\quad Exon and Pfam IDs from Ensembl 116 via BioMart
+\end{frame}
+
+% 05:35   25 s
+% Steps/Step4_DownloadingCreatingOwnDIGGER/README.md documents the two joins.
+% Exon and Pfam IDs belong to the same transcript. No domain coordinates are inferred.
+\begin{frame}{Rebuilding the Ensembl 116 export}
+  \centering
+  The BioMart download failed. \textbf{ChatGPT} wrote Python code to join three tables.
+  \bigskip
+
+  \begin{tikzpicture}[x=1cm,y=1cm,>=stealth]
+    \node[text=ink] (exons) at (0,0) {Exons};
+    \node[text=ink] (translations) at (5.55,0) {Translations};
+    \node[text=ink] (domains) at (11.1,0) {Pfam domains};
+    \draw[<->,thick] (exons.east) -- node[above,font=\small] {transcript key} (translations.west);
+    \draw[<->,thick] (translations.east) -- node[above,font=\small] {protein key} (domains.west);
+    \node at (0,-.74) {Exon ID};
+    \node at (5.55,-.74) {Transcript ID};
+    \node at (11.1,-.74) {Pfam ID};
+  \end{tikzpicture}\par
+  \bigskip
+  \textbf{Result}\quad Exon and Pfam IDs per transcript\\[5pt]
+  Both runs still used the original DIGGER file.
+\end{frame}
+
+% 06:00   60 s
+\begin{frame}{Proposed robustness analysis}
+  \centering
+  {\renewcommand{\arraystretch}{1.35}
+  \begin{tabular*}{.93\linewidth}{@{\extracolsep{\fill}}lll@{}}
+    \toprule
+    Expression cutoff & Original DIGGER & Ensembl 116 via BioMart\\
+    \midrule
+    50\% & New run & Re-annotate\\
+    60\% & New run & Re-annotate\\
+    70\% & \textbf{Completed} & Re-annotate\\
+    \bottomrule
+  \end{tabular*}\par}
+  \bigskip
+  \structure{Compare}\quad Coverage, counts and $p$-values for E and F
+\end{frame}
+
+\end{document}

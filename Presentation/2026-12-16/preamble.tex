@@ -1,0 +1,41 @@
+% Shared Madrid theme, sources and measured values for the talk and discussion.
+\usetheme{Madrid}
+\usepackage{lmodern}
+\usepackage{tikz}
+\definecolor{ink}{RGB}{48,48,171}
+\definecolor{other}{RGB}{83,101,119}
+\definecolor{marker}{RGB}{184,20,24}
+\usepackage{array,booktabs}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{title page}[default][colsep=-4bp,rounded=true,shadow=false]
+\setbeamertemplate{itemize items}[square]
+\setbeamertemplate{enumerate items}[default]
+\setbeamersize{text margin left=1.6em,text margin right=1.6em}
+
+\title{Reproducing AlterNet}
+\subtitle{Can I reproduce Figure 3 with the same 166 heart samples?}
+\author{Christoph Greger}
+\institute[]{Reproducible Genomic Data Science}
+\date{16 December 2026}
+\hypersetup{pdfsubject={AlterNet reproduction and proposed robustness analysis}}
+
+\newcommand{\paper}[1]{\href{https://doi.org/10.1101/2025.11.21.689745}{#1}}
+\newcommand{\project}[1]{\href{https://github.com/ChristophGreger/ReproducibleGenomicDataScience/tree/c063b63}{#1}}
+\newcommand{\ccby}{\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}}
+\newcommand{\source}[1]{\par\vfill{\scriptsize\color{black!70}#1\par}\vspace{2pt}}
+\newcommand{\runfile}[1]{../../figure_reproduction/DCMdescriptive_isoform#1.pdf}
+
+% Published counts and both reproductions. Reused in the discussion slides.
+\newcommand{\paperE}{55}
+\newcommand{\paperF}{422}
+\newcommand{\paperP}{0.001}
+\newcommand{\strictE}{22}
+\newcommand{\strictF}{71}
+\newcommand{\strictPE}{0.986}
+\newcommand{\strictPF}{0.787}
+\newcommand{\relaxedE}{42}
+\newcommand{\relaxedF}{183}
+\newcommand{\relaxedPE}{0.049}
+\newcommand{\relaxedPF}{0.001}
+\newcommand{\creditthree}{\paper{Hoffmann et al. (2026), Figure 3}.}
+\newcommand{\notebook}{\href{https://github.com/bionetslab/alternet-manuscript/blob/8765f208d737944986ff76fd911afb8a72df3fad/python/preprocess_magnet.ipynb}{manuscript preprocessing notebook}}
