@@ -29,9 +29,12 @@ The [50% matrix](Steps/Step3_CreatingTheMatrix/ReadMeFilteringandNormalization.m
 | --- | --- |
 | Attach to the session | `./run_dcm_50.sh --attach` |
 | Follow the log | `tail -f AlterNetCode/results/DCM_50/run.log` |
+| Resume in tmux after both networks were saved | `./run_dcm_50.sh --resume` |
 | Rebuild plot inputs and plots after inference and postprocessing | `./run_dcm_50.sh --plots-only` |
 
 Once the session starts, you can disconnect from SSH. To detach while viewing it, press **Ctrl+B**, then **D**. Check the last log entry for exit code 0. The networks and `DCMdescriptive_isoform.pdf` are in `AlterNetCode/results/DCM_50/`. A new full run writes to the same directory. The 70% and 90% runs have separate output paths.
+
+Use `--resume` in the same clone if `DCM_canonical.tsv`, `DCM_as_aware.tsv` and `DCM_runtime.yaml` are all from the interrupted run. It preserves those files, repeats postprocessing and rebuilds Figure 3. The [recovery script](AlterNetCode/resume_dcm.py) groups edges by target gene in temporary files under `files/runtime/tmp/` to reduce memory use. It applies AlterNet's filters to each group and computes one 80th percentile across all groups. Output row order and indices can differ.
 
 ## Run DCM with the 70% expression filter
 

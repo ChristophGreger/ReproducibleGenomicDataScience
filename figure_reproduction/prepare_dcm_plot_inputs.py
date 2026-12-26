@@ -21,6 +21,12 @@ biomart_path = op.join(special_files, "biomart_ensembl116.txt")
 tf_list_path = op.join(data_path, "allTFs_hg38.txt")
 
 
+def read_as_aware_background(path, threshold, chunksize=500_000):
+    """Keep the original row order and indices while filtering the large network."""
+    with pd.read_csv(path, index_col=0, chunksize=chunksize) as chunks:
+        return pd.concat(chunk[chunk.median_importance > threshold] for chunk in chunks)
+
+
 def main():
     magnet_path, results_path = parse_dcm_paths(project_dir)
     os.makedirs(results_path, exist_ok=True)
@@ -70,10 +76,10 @@ def main():
         isoform_categories.to_csv(op.join(results_path, f'{condi}_isoform_categories.tsv'), sep='\t')
 
 
-        as_aware_grn = pd.read_csv(f"{results_path}/{condi}_as_aware.tsv", index_col=0)
         iso = pd.read_csv(f"{results_path}/{condi}_unique_isoforms.tsv", index_col=0)
-        thresho = iso.median_importance.min()
-        as_aware_grn_filtered = as_aware_grn[as_aware_grn.median_importance>thresho]
+        as_aware_grn_filtered = read_as_aware_background(
+            f"{results_path}/{condi}_as_aware.tsv", iso.median_importance.min()
+        )
         as_aware_grn_filtered = annotation.annotate_isoform_exclusive_edges(as_aware_grn_filtered, tf_database, transcript_column='source')
         as_aware_grn_filtered.to_csv(f"{results_path}/{condi}_as_aware_annotated.tsv")
 

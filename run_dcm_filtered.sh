@@ -16,19 +16,30 @@ session="alternet$cutoff"
 results="AlterNetCode/results/DCM_$cutoff"
 log="$results/run.log"
 
-if [[ $# -gt 1 || ( $# == 1 && $1 != --foreground && $1 != --plots-only && $1 != --attach ) ]]; then
-    printf 'Usage: %s [--attach | --foreground | --plots-only]\n' "$launcher" >&2
+mode=${1:-}
+if [[ $# -gt 1 || ( $# == 1 && $mode != --foreground && $mode != --resume &&
+                    $mode != --resume-foreground && $mode != --plots-only && $mode != --attach ) ]]; then
+    printf 'Usage: %s [--attach | --foreground | --resume | --plots-only]\n' "$launcher" >&2
     exit 2
 fi
 
+if [[ $mode == --resume || $mode == --resume-foreground ]]; then
+    for table in DCM_canonical.tsv DCM_as_aware.tsv DCM_runtime.yaml; do
+        if [[ ! -s "$results/$table" ]]; then
+            printf 'Cannot resume: missing or empty %s/%s. No inference started.\n' "$results" "$table" >&2
+            exit 1
+        fi
+    done
+fi
+
 source ./dcm_env.sh
-if [[ $# == 0 || $1 == --attach ]]; then
+if [[ $# == 0 || $mode == --resume || $mode == --attach ]]; then
     tmux_cmd=(tmux)
     if ! command -v tmux >/dev/null 2>&1; then
         dcm_ensure_pixi
         tmux_cmd=(pixi exec --spec tmux -- tmux)
     fi
-    if [[ ${1:-} == --attach ]]; then
+    if [[ $mode == --attach ]]; then
         exec "${tmux_cmd[@]}" attach -t "$session"
     fi
     if "${tmux_cmd[@]}" has-session -t "=$session" 2>/dev/null; then
@@ -37,8 +48,12 @@ if [[ $# == 0 || $1 == --attach ]]; then
     fi
     mkdir -p "$results"
     touch "$log"
+    task=--foreground
+    if [[ $mode == --resume ]]; then
+        task=--resume-foreground
+    fi
     "${tmux_cmd[@]}" new-session -d -s "$session" -c "$PWD" \
-        env "PATH=$PATH" bash "$launcher" --foreground
+        env "PATH=$PATH" bash "$launcher" "$task"
     printf 'Started DCM %s%% in tmux session %s. Attach with: %s --attach\n' "$cutoff" "$session" "$launcher"
     printf 'Follow the log with: tail -f %s\n' "$log"
     exit 0
@@ -61,10 +76,10 @@ finish() {
 trap finish EXIT
 
 {
-    printf '\n[%s] DCM %s%% (%s): TPM > 0 in at least %s of 166 samples.\n' "$(date -u)" "$cutoff" "$1" "$minimum"
+    printf '\n[%s] DCM %s%% (%s): TPM > 0 in at least %s of 166 samples.\n' "$(date -u)" "$cutoff" "$mode" "$minimum"
     dcm_ensure_pixi
     printf 'Pixi cache: %s\nTemporary files: %s\n' "$PIXI_CACHE_DIR" "$TMPDIR"
-    if [[ $1 == --plots-only ]]; then
+    if [[ $mode == --plots-only ]]; then
         for table in DCM_as_aware.tsv DCM_unique_isoforms.tsv DCM_likely_isoform_specific.tsv; do
             if [[ ! -s "$results/$table" ]]; then
                 printf 'Missing %s/%s. Complete the %s%% inference first.\n' "$results" "$table" "$cutoff" >&2
@@ -77,7 +92,10 @@ trap finish EXIT
     bash ./install_alternet.sh
     (cd figure_reproduction && pixi install)
 
-    if [[ $1 == --foreground ]]; then
+    if [[ $mode == --resume-foreground ]]; then
+        printf '\nResuming AlterNet postprocessing from both saved networks...\n'
+        (cd AlterNetCode && pixi run python -u resume_dcm.py "$flag")
+    elif [[ $mode == --foreground ]]; then
         printf '\nRunning AlterNet (10 repetitions per network)...\n'
         (cd AlterNetCode && pixi run python -u run_dcm.py "$flag")
     fi

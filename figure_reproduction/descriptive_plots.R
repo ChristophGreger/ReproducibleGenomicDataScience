@@ -58,7 +58,8 @@ for (condi in conditions){
   
   #Compute cutoff
   cutoff<-min(dcm.unique$median_importance_te)
-  dcm.asaware<- fread(file.path(results_dir, paste0(condi,'_as_aware.tsv')))
+  dcm.asaware<- fread(file.path(results_dir, paste0(condi,'_as_aware.tsv')),
+                      select = c("source", "median_importance"))
   colnames(dcm.asaware) <- sapply(colnames(dcm.asaware), function(x) str_replace_all(x, ' ', '_'))
   
   dcm.asaware<- dcm.asaware[median_importance>=cutoff]
