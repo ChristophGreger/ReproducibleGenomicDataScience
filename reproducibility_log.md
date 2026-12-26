@@ -199,3 +199,23 @@ The script prints the temporary output directory and the E/F p-values for each s
 - The 50% run on `bs201` stopped during postprocessing at 14:29 Berlin time (`SIGKILL`, exit code 137). AlterNet had completed all ten repetitions per network. It [saved the canonical network](AlterNetCode/src/alternet/runners/run_alternet.py#L82-L103) the previous evening and the AS-aware network and `DCM_runtime.yaml` at 14:19. I suspected that the process ran out of RAM, but I could not access the system logs to confirm this.
 - I asked ChatGPT to add `./run_dcm_50.sh --resume` so I can reuse both networks and continue through Figure 3 in tmux. To reduce peak RAM use, the [recovery script](AlterNetCode/resume_dcm.py) processes the networks in 32 batches by target gene. It keeps all isoforms of each gene–target pair together and computes a single 80th percentile across all batches. For Figure 3, Python now filters the AS-aware network in chunks and R reads only the two columns it needs from that file.
 - ChatGPT checked the new workflow against the completed 70% run. All filter counts and the contents of all six edge tables matched the original results after accounting for row order, indices and the order of annotation IDs.
+
+## 26 December 2026 · Figure 3 with the 50% expression filter
+
+- I ran `./run_dcm_50.sh --resume` on `bs201`. Postprocessing and plotting finished in **7 min 59 s** (exit code 0). Reusing both networks saved **20 h 24 min 55 s** of inference. I copied the results into `AlterNetCode/results/DCM_50/`. ChatGPT added the unchanged [50% PDF](figure_reproduction/DCMdescriptive_isoform_50.pdf) and a [PNG preview](figure_reproduction/DCMdescriptive_isoform_50.png) to the [README comparison](README.md#figure-3ef-comparison).
+
+| Expression filter | Edges from non-principal TFs | Distinct non-principal TF isoforms | E · Unique domain (*p*) | F · Missing domain (*p*) |
+| --- | ---: | ---: | ---: | ---: |
+| 90% | 2,116 | 573 | 22 (0.986) | 71 (0.787) |
+| 70% | 3,868 | 1,200 | 42 (0.049) | 183 (0.001) |
+| 50% | 3,959 | 1,514 | 55 (0.001) | 230 (0.001) |
+| Paper | — | — | 55 (0.001) | 422 (0.001) |
+
+- **Figure 3E.** The 50% run matched the published count and *p*-value. ChatGPT checked the principal isoforms of the same gene in each run's `transcript_mapper.tsv`. They had no recorded Pfam domain for 17 of 22 hits at 90%, 31 of 42 at 70% and **39 of 55 at 50%**. [AlterNet's set difference](AlterNetCode/src/alternet/annotation.py#L133-L142) then classifies every Pfam domain recorded for the non-principal isoform as unique. Biological uniqueness remains uncertain in these cases.
+- **Figure 3F.** The 50% count remained **192 below the paper** (45.5% fewer), despite the same *p*-value. The proportion of non-principal TF isoforms with a missing domain barely changed between 70% (15.25%) and 50% (15.19%). At 50%, 861 of the 1,514 isoforms had no Pfam list of their own even though their principal counterparts had Pfam hits. [AlterNet returns an empty list of missing domains](AlterNetCode/src/alternet/annotation.py#L167-L175) for these cases. We cannot infer domain loss from a missing annotation.
+- **Sampling check.** ChatGPT reran the plot script on the saved 50% network in five separate R sessions (seeds 1–5). Each session drew 1,000 subnetworks of 3,959 edges from the 117,470 eligible AS-aware edges. The random draws averaged about 40 isoforms in E and 146 in F. None reached the observed counts, so **both panels gave *p* = 0.001 in all five repeats**. This checks sampling variability on one inferred network. To repeat the check, run `./figure_reproduction/repeat_dcm_plots.sh --dcm50`.
+
+## 26 December 2026 · Next steps for the extension
+
+- First, I will use our [Ensembl 116 BioMart table from Step 4](Steps/Step4_DownloadingCreatingOwnDIGGER/README.md) in place of AlterNet's bundled DIGGER file and compare the results for Figure 3E/F on the same saved networks.
+- Then I will check how much the counts and empirical *p*-values change when I treat an isoform's domain status as **unknown** if it has no recorded Pfam hit or is absent from DIGGER. The bundled file covers only chromosomes **1–22, X and Y**. A transcript can therefore be missing simply because of its genomic location. Its absence from the file is no evidence that the isoform lacks a domain.

@@ -15,6 +15,8 @@ cd ReproducibleGenomicDataScience
 
 ## Run DCM with the 50% expression filter
 
+The 50% run reproduced the paper's count of **55 isoforms in Figure 3E**. In Figure 3F we counted **230**, compared with **422** in the paper. [Compare all three expression filters](#figure-3ef-comparison) · [Open the 50% figure (PDF)](figure_reproduction/DCMdescriptive_isoform_50.pdf)
+
 On Linux x86_64, run this from the freshly cloned repository.
 
 ```bash
@@ -31,6 +33,7 @@ The [50% matrix](Steps/Step3_CreatingTheMatrix/ReadMeFilteringandNormalization.m
 | Follow the log | `tail -f AlterNetCode/results/DCM_50/run.log` |
 | Resume in tmux after both networks were saved | `./run_dcm_50.sh --resume` |
 | Rebuild plot inputs and plots after inference and postprocessing | `./run_dcm_50.sh --plots-only` |
+| Repeat the sampling with R seeds 1–5 on the saved network | `./figure_reproduction/repeat_dcm_plots.sh --dcm50` |
 
 Once the session starts, you can disconnect from SSH. To detach while viewing it, press **Ctrl+B**, then **D**. Check the last log entry for exit code 0. The networks and `DCMdescriptive_isoform.pdf` are in `AlterNetCode/results/DCM_50/`. A new full run writes to the same directory. The 70% and 90% runs have separate output paths.
 
@@ -186,25 +189,28 @@ We repeated the analysis on the same 166 DCM samples, lowering the minimum numbe
 
 [![DCM Figure 3 A–F at 70% expression prevalence. The red lines mark 42 isoforms in E and 183 in F.](figure_reproduction/DCMdescriptive_isoform_70.png)](figure_reproduction/DCMdescriptive_isoform_70.pdf)
 
-[70% figure (PDF)](figure_reproduction/DCMdescriptive_isoform_70.pdf) · [90% figure (PDF)](figure_reproduction/DCMdescriptive_isoform.pdf) · [Published Figure 3](Paper.pdf#page=5)
+### 50% expression filter
+
+We used the threshold in [Section 4.2 of the paper](Paper.pdf#page=10). A transcript needed TPM > 0 in at least 83 of 166 samples. We kept the original DIGGER annotations. In the isoform-specific network, 1,514 distinct non-principal TF isoforms accounted for 3,959 of the 8,000 edges.
+
+[![DCM Figure 3 A–F at 50% expression prevalence. The red lines mark 55 isoforms in E and 230 in F.](figure_reproduction/DCMdescriptive_isoform_50.png)](figure_reproduction/DCMdescriptive_isoform_50.pdf)
+
+**Open the PDFs** · [90%](figure_reproduction/DCMdescriptive_isoform.pdf) · [70%](figure_reproduction/DCMdescriptive_isoform_70.pdf) · [50%](figure_reproduction/DCMdescriptive_isoform_50.pdf) · [Published Figure 3](Paper.pdf#page=5)
 
 ### Figure 3E/F comparison
 
-The red dashed lines mark the number of **distinct non-principal TF isoforms** in each panel. We counted each isoform once per panel, regardless of how many targets it had.
+The red dashed lines count **distinct non-principal TF isoforms** with at least one unique (E) or missing (F) Pfam domain relative to the principal isoforms of the same gene. Each isoform counts once per panel. The empirical *p*-values come from the saved figures.
 
-| Figure 3 panel | Our 90% run | Our 70% run | Paper |
-| --- | ---: | ---: | ---: |
-| E · unique Pfam domain | 22 | 42 | 55 |
-| F · missing Pfam domain | 71 | 183 | 422 |
+| Expression filter | E · Unique domain | E · *p* | F · Missing domain | F · *p* |
+| --- | ---: | ---: | ---: | ---: |
+| 90% | 22 | 0.986 | 71 | 0.787 |
+| 70% | 42 | 0.049 | 183 | 0.001 |
+| **50%** | **55** | **0.001** | **230** | **0.001** |
+| [Paper](Paper.pdf#page=5) | 55 | 0.001 | 422 | 0.001 |
 
-**Empirical *p*-values in the saved figures**
+**Panel E.** At 50%, both the count and the reported *p*-value matched the paper. For 39 of our 55 isoforms (70.9%), the principal isoforms had no recorded Pfam domain. In these cases, the annotation alone cannot establish that the domain is biologically unique.
 
-| Figure 3 panel | Our 90% run | Our 70% run | Paper |
-| --- | ---: | ---: | ---: |
-| E · unique Pfam domain | 0.986 | 0.049 | 0.001 |
-| F · missing Pfam domain | 0.787 | 0.001 | 0.001 |
-
-**Panel F showed consistent enrichment. Panel E was borderline.** We repeated the sampling on the same 70% network with R seeds 1–5 and 1,000 random subnetworks per seed. Panel F gave *p* = 0.001 in all five repeats. Panel E ranged from 0.042 to 0.056, falling below 0.05 in two of the five repeats. [Run and repeat the analysis](#run-dcm-with-the-70-expression-filter) · [Results by seed](reproducibility_log.md#15-december-2026--figure-3-with-the-70-expression-filter)
+**Sampling stability.** We repeated the sampling on each saved network with R seeds 1–5 and 1,000 random subnetworks per seed. At 90%, neither panel showed enrichment. At 70%, panel E ranged from *p* = 0.042 to 0.056, falling below 0.05 in two of five repeats. Panel F gave *p* = 0.001 throughout. At **50%**, **both panels gave *p* = 0.001 in all five repeats**. [70% results by seed](reproducibility_log.md#15-december-2026--figure-3-with-the-70-expression-filter) · [50% results and annotation checks](reproducibility_log.md#26-december-2026--figure-3-with-the-50-expression-filter)
 
 ## AI Declaration
 
